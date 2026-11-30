@@ -27,8 +27,8 @@ There are no prebuilt releases yet. You build the installer from source.
 - [Bun](https://bun.sh/) 1.4 or newer
 
 ```sh
-git clone https://github.com/JohanGJensen/dnd-tool.git
-cd dnd-tool
+git clone https://github.com/JohanGJensen/adventurers-journal.git
+cd adventurers-journal
 bun install
 ```
 
@@ -116,6 +116,8 @@ This starts Vite (with hot reload for the UI), rebuilds the Electron main proces
 | `bun run dist`          | Check, build and package the app for this platform (Linux or macOS)   |
 | `bun run install:linux` | Install the packaged AppImage for the current user                    |
 | `bun run install:mac`   | Install the packaged .dmg into /Applications and remove stray builds  |
+| `bun run lore`          | Read and write a character's lore in the database (for `/character-lore`) |
+| `bun run note`          | Create campaign notes in the database (for `/campaign-note`)          |
 
 Two standalone scripts aren't wired into `package.json`, because you rarely need them:
 
