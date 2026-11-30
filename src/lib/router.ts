@@ -17,6 +17,13 @@ export function navigate(to: string, replace = false) {
   if (to === location.pathname + location.search) return;
   history[replace ? 'replaceState' : 'pushState'](null, '', to);
   emit();
+  scrollToTop();
+}
+
+/** Back to the top of the page: the shell's content pane scrolls inside the window, other pages scroll the window. */
+export function scrollToTop() {
+  const pane = document.querySelector('.k-shell-main');
+  if (pane) pane.scrollTop = 0;
   window.scrollTo(0, 0);
 }
 

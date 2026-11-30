@@ -17,7 +17,7 @@ import {
 } from '../../lib/create';
 import { fetchCreate } from '../../lib/api';
 import { api } from '../../lib/client';
-import { linkTo, navigate } from '../../lib/router';
+import { linkTo, navigate, scrollToTop } from '../../lib/router';
 import { toast } from '../../lib/toast';
 import { ABILITIES, fmt, modifier } from '../../lib/rules';
 import type { Campaign, CharacterDto, CreateBackground, CreateClass, CreateOptions, CreateSpecies } from '../../shared/types';
@@ -154,7 +154,7 @@ export function CreateCharacter() {
   const reachable = (i: number) => firstOpen === -1 || i <= firstOpen;
   const go = (s: Step) => {
     setStep(s);
-    window.scrollTo(0, 0);
+    scrollToTop();
   };
 
   // The derived sheet, as the app will show it. Null until class, species and background are known.

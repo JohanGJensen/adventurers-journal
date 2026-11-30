@@ -1,5 +1,5 @@
 /* Level-up wizard */
-.levelup { max-width: 860px; margin: 0 auto; }
+.levelup { max-width: 860px; }
 .levelup .browser-body { flex: 1; }
 .levelup-body { display: grid; gap: 12px; align-content: start; }
 .levelup-body h3 { margin: 8px 0 0; }
