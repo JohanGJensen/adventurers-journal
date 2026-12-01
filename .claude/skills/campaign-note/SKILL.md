@@ -50,7 +50,7 @@ It's safe to run while the app is open. Afterwards the user only needs to reload
    generic fantasy filler. Where a field has a pick list (`kinds`), offer exactly those values. Where it's a
    `ref`, offer the campaign's existing notes of that kind first. Pick from these topics, skipping any already
    answered:
-   - **NPC:** role and where they're found; how the party met them; look, voice and one habit; what they
+   - **NPC:** role, race and where they're found; how the party met them; look, voice and one habit; what they
      want; attitude to the party (friendly / neutral / hostile / unknown); a secret or something they hide;
      faction; alive, dead or missing.
    - **Place:** type (city, town, village, dungeon, region, landmark, other) and what it lies within; first
@@ -86,7 +86,7 @@ It's safe to run while the app is open. Afterwards the user only needs to reload
      "title": "Old Wren",
      "aliases": ["Wren"],
      "tags": ["ferry", "saltmarsh"],
-     "fields": { "role": "Ferrywoman", "attitude": "friendly", "status": "alive", "location": "Saltmarsh" },
+     "fields": { "role": "Ferrywoman", "race": "Human", "attitude": "friendly", "status": "alive", "location": "Saltmarsh" },
      "body": "Paragraph.\n\n- Wants: a quiet river.\n- Fears: the thing under it.\n\n## Open questions\n\n- Who pays her toll?"
    }
    ```

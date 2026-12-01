@@ -170,14 +170,19 @@ export interface NoteFieldDef {
   options?: readonly string[];
   ref?: NoteKind;
   loose?: boolean;
+  /** Only offered in the editor: not one of the facts shown about the note. */
+  editorOnly?: boolean;
   /** Offered in a dropdown, but any text is accepted (homebrew classes, custom species, a free-form note). */
   suggest?: readonly string[];
 }
 
 const CLASS_NAMES = ['Barbarian', 'Bard', 'Cleric', 'Druid', 'Fighter', 'Monk', 'Paladin', 'Ranger', 'Rogue', 'Sorcerer', 'Warlock', 'Wizard'];
-const SPECIES_NAMES = ['Aasimar', 'Dragonborn', 'Dwarf', 'Elf', 'Gnome', 'Goliath', 'Half-Elf', 'Half-Orc', 'Halfling', 'Human', 'Orc', 'Tiefling'];
+export const SPECIES_NAMES = ['Aasimar', 'Dragonborn', 'Dwarf', 'Elf', 'Gnome', 'Goliath', 'Half-Elf', 'Half-Orc', 'Halfling', 'Human', 'Orc', 'Tiefling'];
 const RELATIONSHIPS = ['Close friend', 'Friend', 'Ally', 'Mentor', 'Family', 'Partner', 'Rival', 'Distrusted', 'Strangers'];
 const LEVELS = Array.from({ length: 20 }, (_, i) => String(i + 1));
+
+/** Which of the race's two pictures stands in for a person without a portrait. */
+const FIGURE_FIELD: NoteFieldDef = { key: 'figure', label: 'Race picture', options: ['male', 'female'], editorOnly: true };
 
 export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
   note: [],
@@ -194,6 +199,7 @@ export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
     { key: 'level', label: 'Level', options: LEVELS },
     { key: 'status', label: 'Status', options: ['active', 'absent', 'retired', 'dead'] },
     { key: 'bond', label: 'Relationship', suggest: RELATIONSHIPS },
+    FIGURE_FIELD,
   ],
   quest: [
     { key: 'status', label: 'Status', options: ['active', 'on hold', 'completed', 'failed'] },
@@ -203,10 +209,12 @@ export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
   ],
   npc: [
     { key: 'role', label: 'Role' },
+    { key: 'race', label: 'Race', suggest: SPECIES_NAMES },
     { key: 'attitude', label: 'Attitude', options: ['friendly', 'neutral', 'hostile', 'unknown'] },
     { key: 'status', label: 'Status', options: ['alive', 'dead', 'missing', 'unknown'] },
     { key: 'location', label: 'Found at', ref: 'place' },
     { key: 'faction', label: 'Faction', ref: 'faction' },
+    FIGURE_FIELD,
   ],
   place: [
     { key: 'type', label: 'Type', options: ['city', 'town', 'village', 'dungeon', 'region', 'landmark', 'other'] },

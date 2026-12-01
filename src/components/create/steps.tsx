@@ -22,6 +22,7 @@ import {
   type MagicInitiatePick,
 } from '../../lib/create';
 import { fetchClassSpellList, type ClassSpell } from '../../lib/api';
+import { FIGURES, raceImage } from '../../lib/races';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmt, modifier, titleCase, type Ability } from '../../lib/rules';
 import type { Campaign, CreateOptions, CreateText, EquipOption, NameChoice } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
@@ -157,6 +158,16 @@ export function ClassStep({ d, data, options, patch }: StepProps) {
 
 /* 2. Species */
 
+/** The species' male and female pictures side by side; nothing for a species we have none of. */
+function RacePair({ race, large }: { race: string; large?: boolean }) {
+  if (!raceImage(race, 'male')) return null;
+  return (
+    <span className={`pick-race ${large ? 'large' : ''}`} aria-hidden>
+      {FIGURES.map((f) => <img key={f} src={raceImage(race, f)!} alt="" loading="lazy" />)}
+    </span>
+  );
+}
+
 export function SpeciesStep({ d, data, options, patch }: StepProps) {
   const pick = (index: string) =>
     index !== d.speciesIndex && patch({ speciesIndex: index, lineage: '', size: '', speciesSkills: {}, speciesFeat: '' });
@@ -174,6 +185,7 @@ export function SpeciesStep({ d, data, options, patch }: StepProps) {
             aria-pressed={d.speciesIndex === s.index}
             onClick={() => pick(s.index)}
           >
+            <RacePair race={s.index} />
             <strong>{s.name}</strong>
             <small>
               {s.sizes.join(' or ')} · {s.speed} ft.
@@ -186,6 +198,7 @@ export function SpeciesStep({ d, data, options, patch }: StepProps) {
       {sp && (
         <section className="card pick-detail">
           <h2>{sp.name}</h2>
+          <RacePair race={sp.index} large />
           {sp.lineages.length > 0 && (
             <>
               <h3>{sp.lineageLabel}</h3>
