@@ -56,6 +56,11 @@
 .pick-card[data-class] strong { color: var(--accent); }
 .pick-card small { font-size: .85rem; }
 .pick-emblem { width: 34px; height: 34px; color: var(--accent-2); margin-bottom: 4px; }
+.pick-race { display: flex; justify-self: center; gap: 8px; margin: 2px 0 10px; }
+.pick-race img { display: block; width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--gilt); }
+.pick-card.sel .pick-race img { box-shadow: 0 0 0 2px var(--accent); }
+.pick-race.large { gap: 14px; margin: 4px; }
+.pick-race.large img { width: 132px; height: 132px; border-width: 3px; box-shadow: 0 0 0 2px var(--gilt), 0 4px 12px rgb(0 0 0 / 30%); }
 .pick-tag { margin-top: 6px; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .pick-traits { margin-top: 4px; font-size: .8rem; color: var(--muted); }
 .pick-card.sel { box-shadow: 0 0 0 2px var(--accent), var(--shadow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px repeat, var(--card); }

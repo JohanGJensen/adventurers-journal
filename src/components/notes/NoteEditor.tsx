@@ -1,7 +1,8 @@
 import { useMemo, useRef, useState } from 'react';
+import { raceSlug } from '../../lib/races';
 import { normName } from '../../shared/noteLinks';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind, type NoteRef } from '../../shared/types';
-import { isPortraitKind, kindName, type Draft } from './common';
+import { fallbackImage, isPortraitKind, kindName, type Draft } from './common';
 
 interface Props {
   noteId: number;
@@ -69,6 +70,11 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
     });
   };
 
+  // A race picture only exists for people of a race we know; choosing between its two waits for that.
+  const hasRacePicture = isPortraitKind(draft.kind) && !!raceSlug(draft.fields.race);
+  const standIn = !image && hasRacePicture ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
+  const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' || standIn);
+
   return (
     <form
       className="note-edit"
@@ -93,6 +99,7 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       <input className="note-title" aria-label="Title" value={draft.title} onChange={(e) => set('title', e.target.value)} />
       <div className="note-image-edit">
         {image && <img src={image} alt="" className={isPortraitKind(draft.kind) ? 'is-portrait' : 'is-picture'} />}
+        {standIn && <img src={standIn} alt="" className="is-portrait" title="Shown until you add a portrait" />}
         <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
           {imageBusy ? 'Saving…' : image ? 'Change image' : isPortraitKind(draft.kind) ? 'Add portrait' : 'Add image'}
           <input
@@ -116,12 +123,12 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
 
       {NOTE_FIELDS[draft.kind].length > 0 && (
         <div className="note-field-grid">
-          {NOTE_FIELDS[draft.kind].map((f) => (
+          {fields.map((f) => (
             <label key={f.key}>
               <span>{f.label}</span>
               {f.options ? (
                 <select value={draft.fields[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)}>
-                  <option value="">—</option>
+                  <option value="">{f.key === 'figure' ? 'Either' : '—'}</option>
                   {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
               ) : (

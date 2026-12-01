@@ -125,7 +125,7 @@ interface ViewProps {
 }
 
 export function NoteView({ note, index, backlinks, h, onTag, onEdit }: ViewProps) {
-  const facts = NOTE_FIELDS[note.kind].filter((f) => note.fields[f.key]);
+  const facts = NOTE_FIELDS[note.kind].filter((f) => note.fields[f.key] && !f.editorOnly);
   const image = note.image ?? fallbackImage(note);
   return (
     <div className="k-note-spread">

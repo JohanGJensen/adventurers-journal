@@ -147,6 +147,15 @@ describe('notes', () => {
     expect(titles(await call('GET', `/notes/${anna.id}/backlinks`))).toEqual(['Lute of Echoes']);
   });
 
+  test('an NPC has a race and a choice of race picture, kept when a player note becomes an NPC', async () => {
+    const { call } = setup();
+    expect((await call('POST', '/notes', { title: 'x', campaignId: 1, kind: 'npc', fields: { figure: 'neither' } })).status).toBe(400);
+    const npc = (await call('POST', '/notes', { title: 'Grol', campaignId: 1, kind: 'npc', fields: { race: 'Bugbear', figure: 'female' } })).body;
+    expect(npc.fields).toEqual({ race: 'Bugbear', figure: 'female' });
+    const player = (await call('POST', '/notes', { title: 'Vex', campaignId: 1, kind: 'player', fields: { race: 'Tiefling', class: 'Bard' } })).body;
+    expect((await call('PATCH', `/notes/${player.id}`, { kind: 'npc' })).body.fields).toEqual({ race: 'Tiefling' });
+  });
+
   test('a note image: stored, only on single-note responses, removable, validated, not searchable', async () => {
     const { call } = setup();
     const png = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==';

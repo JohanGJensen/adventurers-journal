@@ -1,3 +1,4 @@
+import { FIGURES, raceImage } from '../../lib/races';
 import { NOTE_FIELDS, NOTE_KIND_LABELS, type Note, type NoteKind, type NoteRef } from '../../shared/types';
 
 /** The editable copy of a note. Aliases and tags are edited as comma-separated text. */
@@ -63,10 +64,16 @@ const SETTLEMENTS = ['city', 'town', 'village'];
 
 /**
  * The stand-in picture for a note without its own (public/fallbacks). A city, town or village gets its own
- * picture; any other place gets a landmark. Players get none: they're real people.
+ * picture; any other place gets a landmark. NPCs and players get their race's picture: the chosen one of its
+ * two, or else either, by note id, so a list is a mix. Without a race we have a picture of, an NPC gets the
+ * hooded figure and a player (a real person's character) nothing.
  */
-export const fallbackImage = (r: Pick<NoteRef, 'kind' | 'fields'>): string | null => {
-  if (r.kind === 'player') return null;
+export const fallbackImage = (r: Pick<NoteRef, 'kind' | 'fields'> & { id?: number }): string | null => {
+  if (isPortraitKind(r.kind)) {
+    const figure = FIGURES.find((f) => f === r.fields.figure) ?? FIGURES[(r.id ?? 0) % FIGURES.length];
+    const race = raceImage(r.fields.race, figure);
+    if (race || r.kind === 'player') return race;
+  }
   const t = r.fields.type ?? '';
   if (r.kind === 'place') return `/fallbacks/place-${SETTLEMENTS.includes(t) ? t : 'landmark'}.png`;
   return `/fallbacks/${r.kind}.png`;
@@ -81,11 +88,11 @@ export const plainText = (body: string) =>
   body.replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g, (_, t, l) => l ?? t).replace(/[#*_>`]/g, '').replace(/\s+/g, ' ').trim();
 
 /** Fields a sidebar row shows instead of the first ones: a player row reads "Bard · Half-elf", not the person's name. */
-export const LIST_FACTS: Partial<Record<NoteKind, readonly string[]>> = { player: ['class', 'race'] };
+export const LIST_FACTS: Partial<Record<NoteKind, readonly string[]>> = { player: ['class', 'race'], npc: ['role', 'attitude'] };
 
 export const factLine = (r: Pick<NoteRef, 'kind' | 'fields'>, max = 3, keys?: readonly string[]) =>
   (keys ? keys.map((k) => NOTE_FIELDS[r.kind].find((f) => f.key === k)!) : NOTE_FIELDS[r.kind])
-    .filter((f) => r.fields[f.key])
+    .filter((f) => r.fields[f.key] && !f.editorOnly)
     .slice(0, max)
     .map((f) => (f.key === 'number' ? `#${r.fields[f.key]}` : r.fields[f.key]))
     .join(' · ');
