@@ -1,5 +1,5 @@
 /* ---------- The Hall of Heroes: each hero hangs in an arched gilt frame under their campaign's brass plaque ---------- */
-.k-hall { position: relative; display: grid; gap: 30px; max-width: 1180px; }
+.k-hall { position: relative; display: grid; gap: 30px; }
 .k-hall > :not(.k-embers) { position: relative; z-index: 1; }
 .k-hall-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
 .k-hall-group { padding: 0 22px 26px; }

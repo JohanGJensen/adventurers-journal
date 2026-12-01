@@ -17,9 +17,9 @@
 .kind-dot { display: inline-block; width: .6em; height: .6em; border-radius: 50%; background: var(--kind); vertical-align: .05em; flex: none; }
 .kind-badge { display: inline-block; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; font-weight: 600; color: var(--kind); border: 1px solid var(--kind); border-radius: 2px; padding: 0 5px; }
 
-.notes-layout { display: grid; grid-template-columns: minmax(260px, 1fr) 2fr; gap: 16px; align-items: start; }
+.notes-layout { display: grid; grid-template-columns: minmax(260px, 340px) minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (max-width: 760px) { .notes-layout { grid-template-columns: 1fr; } }
-.notes-side { position: sticky; top: 12px; max-height: calc(100vh - 24px); display: flex; flex-direction: column; }
+.notes-side { position: sticky; top: 0; max-height: calc(100vh - 48px); display: flex; flex-direction: column; }
 @media (max-width: 760px) { .notes-side { position: static; max-height: none; } }
 .notes-filters { display: grid; gap: 10px; margin-bottom: 12px; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
 .kind-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
