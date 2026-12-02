@@ -1,67 +1,76 @@
-/* ---------- The Hall of Heroes: each hero hangs in an arched gilt frame under their campaign's brass plaque ---------- */
-.k-hall { position: relative; display: grid; gap: 30px; }
+/* ---------- The Hall of Heroes: each campaign is a hall panel, each hero a lit portrait tile in it ---------- */
+.k-hall { position: relative; display: grid; gap: 26px; }
 .k-hall > :not(.k-embers) { position: relative; z-index: 1; }
-.k-hall-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
-.k-hall-group { padding: 0 22px 26px; }
-.k-hall-group > .k-plaque-wrap { margin-top: -30px; }
-.k-hall-group-acts { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
-.k-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 34px 24px; padding-top: 22px; }
+.k-hall-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.k-hall-group { padding: 26px 26px 30px; }
+.k-hall-group-acts { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.k-frames { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 22px; padding-top: 24px; }
 
-.k-hero { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center; color: var(--ink); text-decoration: none; }
-.k-frame {
-  position: relative; display: block; width: 190px; height: 236px; padding: 13px; box-sizing: border-box; border-radius: 95px 95px 8px 8px;
-  background: linear-gradient(135deg, #f2d27a, #b8892f 30%, #7a5410 55%, #c89a3c 75%, #6e4a12);
-  box-shadow: inset 0 0 0 2px #6e4a12, inset 0 0 0 5px var(--gilt-hi), 0 14px 26px rgb(20 12 4 / 50%);
-  transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med);
+/* The hero tile: a sunk panel lit from above, the portrait set in it behind a gilt hairline. */
+.k-hero {
+  position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 12px 12px 16px; border-radius: 12px; border: 1px solid var(--line-soft); color: var(--ink); text-decoration: none;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 7%, var(--card)), var(--sunk));
+  box-shadow: inset 0 1px 0 var(--sheen), 0 2px 6px rgb(40 26 8 / 10%);
+  transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med), border-color var(--dur-med);
 }
-.k-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 55%) 48%, transparent 60%) 130% 0 / 260% 100%; }
 @media (hover: hover) {
-  .k-hero:hover .k-frame, .k-hero:focus-within .k-frame { transform: translateY(-6px) rotate(-.6deg); box-shadow: inset 0 0 0 2px #6e4a12, inset 0 0 0 5px #ffe08a, 0 0 40px 6px color-mix(in srgb, var(--glow) 55%, transparent), 0 20px 34px rgb(20 12 4 / 55%); }
+  .k-hero:hover, .k-hero:focus-within { transform: translateY(-3px); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); box-shadow: inset 0 1px 0 var(--sheen), 0 0 0 1px color-mix(in srgb, var(--accent) 20%, transparent), 0 10px 26px color-mix(in srgb, var(--glow) 35%, transparent), 0 6px 16px rgb(40 26 8 / 18%); }
   .k-hero:hover .k-frame::after { animation: k-sheen 1.2s ease-out; }
 }
-.k-canvas { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 82px 82px 4px 4px; background: radial-gradient(circle at 50% 35%, var(--accent-2), #1c1208 85%); box-shadow: inset 0 0 0 2px #3a2405, inset 0 0 30px rgb(0 0 0 / 55%); }
-/* The portrait quill sits on the frame's lower corner; the frame itself opens the hero. */
-.k-frame-wrap { position: relative; display: block; }
-.k-frame-wrap > .portrait-upload { position: absolute; right: -6px; bottom: 6px; z-index: 2; }
-.k-canvas img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; filter: sepia(.12); }
-.k-canvas-ini { display: grid; place-items: center; width: 100%; height: 100%; font: 400 60px 'IM Fell English SC', serif; color: #f3e3c0; text-shadow: 0 0 20px var(--glow), 0 3px 0 #1c1208; }
-.k-canvas .k-candle { background: radial-gradient(circle at 50% 110%, rgb(255 180 90 / 45%), transparent 60%); }
-
-/* The class pennant hangs from the bottom of the frame with the level in Roman numerals. */
-.k-hero-pennant {
-  position: relative; z-index: -1; margin-top: -8px; width: 120px; padding: 10px 0 24px; display: flex; flex-direction: column; align-items: center; gap: 2px;
-  color: #f3eee1; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 65%, black), var(--accent) 45%, color-mix(in srgb, var(--accent) 65%, black));
+.k-frame-wrap { position: relative; display: block; width: 100%; }
+.k-frame-wrap > .portrait-upload { position: absolute; right: 8px; bottom: 26px; z-index: 2; }
+.k-frame {
+  position: relative; display: block; width: 100%; aspect-ratio: 4 / 5; padding: 4px; box-sizing: border-box; border-radius: 10px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--gilt-hi) 70%, transparent), color-mix(in srgb, var(--gilt) 55%, transparent));
+  box-shadow: 0 6px 16px rgb(30 18 6 / 28%);
 }
-.k-hero-pennant .emblem { width: 22px; height: 22px; color: var(--gilt-hi); }
-.k-hero-pennant b { font: 700 18px/1 Cinzel, serif; }
-@media (prefers-color-scheme: dark) { .k-hero-pennant { background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 30%, black), color-mix(in srgb, var(--accent) 55%, black) 45%, color-mix(in srgb, var(--accent) 30%, black)); } }
-.k-hero-name { margin-top: 6px; font: 400 24px/1.1 'IM Fell English SC', serif; letter-spacing: .03em; color: var(--accent); text-decoration: none; }
+@keyframes k-sheen { from { background-position: 130% 0; } to { background-position: -40% 0; } }
+.k-frame::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; mix-blend-mode: overlay; background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 45%) 48%, transparent 60%) 130% 0 / 260% 100%; }
+.k-canvas { position: relative; display: grid; place-items: center; width: 100%; height: 100%; overflow: hidden; border-radius: 7px; background: radial-gradient(circle at 50% 35%, var(--accent-2), #1c1208 85%); box-shadow: inset 0 0 0 1px rgb(30 18 6 / 45%), inset 0 -40px 40px -20px rgb(0 0 0 / 35%); }
+.k-canvas img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 15%; }
+.k-canvas-ini { display: grid; place-items: center; width: 100%; height: 100%; font: 400 64px 'IM Fell English SC', serif; color: #f3e3c0; text-shadow: 0 0 20px var(--glow), 0 3px 0 #1c1208; }
+.k-canvas .k-candle { background: radial-gradient(circle at 50% 110%, rgb(255 180 90 / 30%), transparent 60%); }
+
+/* The class medallion (once a pennant) sits on the portrait's lower edge: emblem and level in the class colour. */
+.k-hero-pennant {
+  position: relative; z-index: 1; margin-top: -20px; display: inline-flex; align-items: center; gap: 6px; padding: 5px 14px 5px 10px; border-radius: 999px;
+  color: #f8f0dc; border: 1px solid var(--gilt-hi);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 85%, white), var(--accent) 55%, color-mix(in srgb, var(--accent) 75%, black));
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 3px 8px rgb(30 18 6 / 35%), 0 0 14px color-mix(in srgb, var(--glow) 40%, transparent);
+}
+.k-hero-pennant .emblem { width: 18px; height: 18px; color: var(--gilt-hi); }
+.k-hero-pennant b { font: 700 15px/1 Cinzel, serif; letter-spacing: .06em; }
+@media (prefers-color-scheme: dark) { .k-hero-pennant { color: #f6ead0; background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 60%, black), color-mix(in srgb, var(--accent) 35%, black)); } }
+.k-hero-name { margin-top: 10px; font: 400 23px/1.1 'IM Fell English SC', serif; letter-spacing: .03em; color: var(--accent); text-decoration: none; }
 a.k-hero-name:hover { text-decoration: underline; text-decoration-color: var(--gilt); }
 .k-hero-sub { font: italic 16px 'EB Garamond', serif; color: var(--muted); }
-.k-hpbar { display: block; width: 160px; height: 6px; margin-top: 8px; border-radius: 99px; overflow: hidden; background: rgb(112 78 36 / 22%); box-shadow: inset 0 1px 2px rgb(0 0 0 / 30%); }
-.k-hpbar i { display: block; height: 100%; background: linear-gradient(90deg, var(--glow), var(--accent)); }
-.k-hpbar i.mid { background: linear-gradient(90deg, var(--gilt-hi), var(--gilt)); }
-.k-hpbar i.low { background: linear-gradient(90deg, color-mix(in srgb, var(--wax) 70%, white), var(--wax)); }
+/* Hit points: the ember bar from the sheet, in small. */
+.k-hpbar { display: block; width: min(170px, 90%); height: 7px; margin-top: 10px; border-radius: 99px; overflow: hidden; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 35%), 0 0 0 1px var(--line-soft); }
+.k-hpbar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--hp), var(--hp-hi)); box-shadow: 0 0 8px color-mix(in srgb, var(--hp-hi) 55%, transparent); }
+.k-hpbar i.mid { filter: saturate(.8) brightness(.95); }
+.k-hpbar i.low { filter: saturate(1.2) brightness(.85); }
 .k-hero-vit { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 8px; }
 .k-hero-vit strong { font: 600 15px Cinzel, serif; }
-.k-hero-menu { position: absolute; top: 0; right: 0; }
-.k-hero-menu > .btn { min-width: 40px; min-height: 36px; font-size: 18px; background: var(--card); }
-.k-menu a, .k-menu .k-menu-field { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 3px; text-decoration: none; color: var(--ink); font: 500 16px 'EB Garamond', serif; }
+.k-hero-menu { position: absolute; top: 18px; right: 18px; z-index: 3; }
+.k-hero-menu > .btn { min-width: 36px; min-height: 30px; padding: 0 8px; font-size: 16px; letter-spacing: 0; background: color-mix(in srgb, var(--card) 85%, transparent); backdrop-filter: blur(4px); }
+.k-menu a, .k-menu .k-menu-field { display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; text-decoration: none; color: var(--ink); font: 500 16px 'EB Garamond', serif; }
 .k-menu a:hover { background: var(--bg-2); }
 .k-menu .k-menu-field { gap: 8px; justify-content: space-between; }
 .k-menu select { min-height: 32px; max-width: 140px; }
 
-/* The empty frame: add a hero to this campaign. */
-.k-hero.empty .k-frame { background: none; box-shadow: none; border: 2px dashed rgb(112 78 36 / 55%); }
-.k-hero.empty .k-canvas { background: var(--bg-2); box-shadow: none; }
-.k-hero.empty .k-hero-name { margin-top: 26px; font-size: 20px; color: var(--muted); }
-.k-wax { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--wax) 70%, white), var(--wax) 55%, color-mix(in srgb, var(--wax) 60%, black)); color: #f8e2c8; font: 400 40px 'IM Fell English SC', serif; box-shadow: inset 0 -3px 5px rgb(0 0 0 / 35%), 0 4px 8px rgb(0 0 0 / 35%); transform: rotate(-10deg); transition: transform var(--dur-med) var(--ease-spring); }
-.k-hero.empty:hover .k-wax, .k-hero.empty:focus-visible .k-wax { transform: rotate(8deg) scale(1.12); }
-.k-hero.empty:focus-visible { outline: 2px solid var(--gilt); outline-offset: 6px; border-radius: 8px; }
+/* The empty tile: add a hero to this campaign. */
+.k-hero.empty { background: none; box-shadow: none; border: 1.5px dashed color-mix(in srgb, var(--gilt) 45%, transparent); }
+.k-hero.empty .k-frame { background: none; box-shadow: none; }
+.k-hero.empty .k-canvas { background: radial-gradient(circle at 50% 45%, var(--torch), transparent 70%); box-shadow: none; }
+.k-hero.empty .k-hero-name { margin-top: 8px; font-size: 20px; color: var(--muted); }
+.k-wax { width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; border: 1px solid var(--gilt); color: var(--gilt); font: 400 34px/1 Cinzel, serif; background: var(--card); box-shadow: inset 0 1px 0 var(--sheen), 0 0 18px color-mix(in srgb, var(--gilt-hi) 30%, transparent); transition: transform var(--dur-med) var(--ease-spring), box-shadow var(--dur-med); }
+.k-hero.empty:hover .k-wax, .k-hero.empty:focus-visible .k-wax { transform: scale(1.1); box-shadow: inset 0 1px 0 var(--sheen), 0 0 26px color-mix(in srgb, var(--gilt-hi) 55%, transparent); }
+.k-hero.empty:focus-visible { outline: 2px solid var(--gilt); outline-offset: 4px; }
 
 .k-hall-tools { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 18px; }
 .k-row-form { display: flex; flex-wrap: wrap; gap: 8px; }
-.k-row-form input, .k-row-form select { flex: 1 1 160px; min-height: 38px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 16px 'EB Garamond', serif; }
-@media (prefers-reduced-motion: reduce) { .k-frame, .k-wax { transition: none !important; } .k-frame::after { animation: none !important; } }
-@media (max-width: 599px) { .k-hall-group { padding: 0 12px 20px; } .k-frames { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 26px 10px; } .k-frame { width: 150px; height: 188px; } }
+.k-row-form input, .k-row-form select { flex: 1 1 160px; min-height: 38px; padding: 0 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%); color: var(--ink); font: 16px 'EB Garamond', serif; }
+.k-row-form input:focus-visible, .k-row-form select:focus-visible { outline: none; border-color: var(--gilt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gilt-hi) 30%, transparent); }
+@media (prefers-reduced-motion: reduce) { .k-hero, .k-wax { transition: none !important; } .k-frame::after { animation: none !important; } }
+@media (max-width: 599px) { .k-hall-group { padding: 20px 12px 22px; } .k-frames { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 10px; } .k-hero-name { font-size: 20px; } }
