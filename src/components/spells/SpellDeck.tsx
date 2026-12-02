@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import type { SpellEntry } from '../../data/supplement';
+import { lookup, type Detail as SrdDetail } from '../../lib/api';
 import type { Spellbook } from '../../hooks/useSpellbook';
 import type { PlayApi } from '../../hooks/usePlayState';
 import { spellColour } from '../../lib/spellColour';
@@ -28,10 +29,10 @@ type Casting = { name: string; school?: string; glow: string; deep: string; key:
 
 /**
  * Today's spells as a fanned hand of cards in their element colours. Tap or click a card to pick it (it lifts and its
- * details open beside the hand); click it again, or a Cast button, to cast. Casting plays a short effect over the
+ * full text opens beside the hand); click it again, or a Cast button, to cast. Casting plays a short effect over the
  * page; with reduced motion it doesn't, and the live region still says what was cast.
  */
-export function SpellDeck({ book, play, spells, onOpen }: { book: Spellbook; play: PlayApi; spells: SpellEntry[]; onOpen: (name: string) => void }) {
+export function SpellDeck({ book, play, spells }: { book: Spellbook; play: PlayApi; spells: SpellEntry[] }) {
   const { state } = play;
   const [picked, setPicked] = useState<string | null>(null);
   const pickedAt = useRef(0);
@@ -40,6 +41,7 @@ export function SpellDeck({ book, play, spells, onOpen }: { book: Spellbook; pla
   const hand = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const detail = useRef<HTMLElement>(null);
 
   useLayoutEffect(() => {
     const el = hand.current;
@@ -49,6 +51,11 @@ export function SpellDeck({ book, play, spells, onOpen }: { book: Spellbook; pla
     return () => ro.disconnect();
   }, []);
   useEffect(() => () => clearTimeout(timer.current), []);
+  // Below the two-column width the text sits under the hand: bring it into view when a card is picked.
+  useEffect(() => {
+    if (!picked || window.innerWidth >= 1000) return;
+    detail.current?.scrollIntoView({ block: 'nearest', behavior: reducedMotion() ? 'auto' : 'smooth' });
+  }, [picked]);
 
   const pick = spells.find((s) => s.name === picked) ?? null;
 
@@ -144,16 +151,38 @@ export function SpellDeck({ book, play, spells, onOpen }: { book: Spellbook; pla
         {casting && <CastEffect casting={casting} />}
       </Parchment>
 
-      <Parchment as="aside" gilt className="k-card k-deck-detail" aria-live="polite">
-        {pick ? <Detail s={pick} book={book} play={play} onCast={doCast} onOpen={onOpen} /> : <p className="k-hint">Pick a card to see what it does and how to cast it.</p>}
+      <Parchment as="aside" gilt className="k-card k-deck-detail" ref={detail}>
+        {pick ? <Detail s={pick} book={book} play={play} onCast={doCast} /> : <p className="k-hint">Pick a card to read it and cast it.</p>}
         <p className="k-sr" role="status">{said}</p>
       </Parchment>
     </div>
   );
 }
 
-function Detail({ s, book, play, onCast, onOpen }: { s: SpellEntry; book: Spellbook; play: PlayApi; onCast: (s: SpellEntry, o?: { slotLevel?: number; free?: boolean }) => void; onOpen: (name: string) => void }) {
+type Text = { state: 'loading' } | { state: 'done'; detail: SrdDetail | null } | { state: 'error' };
+/** Shown in the facts already, or in the subtitle. */
+const SKIP_META = new Set(['Level', 'Ritual']);
+
+/** The full SRD entry for a spell, so it can be read beside the hand without opening another dialog. */
+function useSpellText(name: string): Text {
+  const [text, setText] = useState<Text>({ state: 'loading' });
+  useEffect(() => {
+    let live = true;
+    setText({ state: 'loading' });
+    lookup('spells', name)
+      .then((detail) => live && setText({ state: 'done', detail }))
+      .catch(() => live && setText({ state: 'error' }));
+    return () => {
+      live = false;
+    };
+  }, [name]);
+  return text;
+}
+
+function Detail({ s, book, play, onCast }: { s: SpellEntry; book: Spellbook; play: PlayApi; onCast: (s: SpellEntry, o?: { slotLevel?: number; free?: boolean }) => void }) {
   const d = book.details(s.name);
+  const text = useSpellText(s.name);
+  const full = text.state === 'done' ? text.detail : null;
   const colour = spellColour(s.name, d?.school);
   const slots = s.level > 0 ? book.slotsFor(s.level) : [];
   const mi = s.source === 'Magic Initiate' && s.level > 0;
@@ -167,7 +196,14 @@ function Detail({ s, book, play, onCast, onOpen }: { s: SpellEntry; book: Spellb
         {s.level ? `${ORD[s.level]}-level` : 'Cantrip'}
         {d?.school ? ` ${d.school.toLowerCase()}` : ''} · {s.source}
       </p>
-      {d && (
+      {full ? (
+        <dl className="k-detail-facts">
+          {full.meta.filter(([k]) => !SKIP_META.has(k)).map(([k, v]) => (
+            <div key={k}><dt>{k}</dt><dd>{v}</dd></div>
+          ))}
+          {d?.ritual && <div><dt>Also</dt><dd>Ritual</dd></div>}
+        </dl>
+      ) : d ? (
         <dl className="k-detail-facts">
           <div><dt>Casting time</dt><dd>{d.castingTime}</dd></div>
           <div><dt>Range</dt><dd>{d.range}</dd></div>
@@ -175,7 +211,7 @@ function Detail({ s, book, play, onCast, onOpen }: { s: SpellEntry; book: Spellb
             <div><dt>Also</dt><dd>{[d.concentration && 'Concentration', d.ritual && 'Ritual'].filter(Boolean).join(', ')}</dd></div>
           )}
         </dl>
-      )}
+      ) : null}
       <div className="k-detail-cast">
         {s.level === 0 ? (
           <button className="btn" onClick={() => onCast(s)}>Cast {s.name}</button>
@@ -191,10 +227,15 @@ function Detail({ s, book, play, onCast, onOpen }: { s: SpellEntry; book: Spellb
             {play.state.goodberryUsed ? 'Free cast used' : 'Free cast'}
           </button>
         )}
-        <button className="btn ghost" onClick={() => onOpen(s.name)}>Read the spell</button>
       </div>
       {s.level > 0 && !slots.length && !mi && <p className="k-hint">No {ORD[s.level]}-level slots or higher left. A long rest refills them.</p>}
       {book.isConc(s.name) && <p className="k-hint">Casting it stamps a concentration seal on the banner until you end it.</p>}
+      <div className="k-detail-text">
+        {text.state === 'loading' && <p className="k-hint">Reading the spell…</p>}
+        {text.state === 'error' && <p className="k-hint">Couldn’t load the spell’s text.</p>}
+        {text.state === 'done' && !full && <p className="k-hint">No SRD text for this one.</p>}
+        {full?.paragraphs.map((p, i) => <p key={i}>{p}</p>)}
+      </div>
     </>
   );
 }
