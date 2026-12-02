@@ -27,7 +27,7 @@
 .card > .card-head { padding-bottom: 10px; background: var(--rule) center bottom / 100% 14px no-repeat; margin-bottom: .8rem; }
 .card > .card-head h2 { margin-bottom: 0; }
 .card h3 { font: 600 .72rem Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
-.list-head h1 { font-family: Cinzel, Georgia, serif; font-weight: 700; letter-spacing: .03em; }
+.list-head h1 { font-family: 'IM Fell English SC', Georgia, serif; font-weight: 400; letter-spacing: .03em; }
 
 /* Nothing floats loose on the hall: page titles sit on a panel, and the footer, the plain nav rows and loading or error
    messages are small panels too. */

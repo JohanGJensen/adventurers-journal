@@ -69,7 +69,7 @@ export function HomebrewLibrary() {
         <h1>Homebrew</h1>
         <div className="char-actions">
           {classes.map((k) => (
-            <button key={k} className="btn" onClick={() => navigate(`/homebrew/new?class=${k}`)}>
+            <button key={k} className="btn ghost small" onClick={() => navigate(`/homebrew/new?class=${k}`)}>
               New {titleCase(k)} subclass
             </button>
           ))}
