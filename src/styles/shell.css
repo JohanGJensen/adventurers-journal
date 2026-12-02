@@ -1,5 +1,5 @@
 /* ---------- Shell: the parchment sidebar beside every character page ----------
-   Laptop and wide: the full sheet. Tablet (and the Notes reader): an icon rail that can widen. Phone: a slim bar
+   Laptop and wide: the full sheet. Tablet (and the Notes reader): an icon rail. Either can be folded or widened. Phone: a slim bar
    at the top, and the sheet slides out over the page.
    Tablet and up it is an app window: the window never scrolls, the sidebar stays put and only the page beside it scrolls. */
 .k-shell { position: relative; display: flex; align-items: stretch; height: 100vh; height: 100dvh; overflow: hidden; }
@@ -36,35 +36,21 @@
 .k-side-expand svg { transition: transform var(--dur-fast); }
 .k-side-bar, .k-side-backdrop { display: none; }
 
-/* Tablet: the icon rail. */
-@media (min-width: 600px) and (max-width: 999px) {
-.k-shell .k-side:not(.expanded) { flex-basis: 68px; }
-.k-shell .k-side:not(.expanded) .k-side-label, .k-shell .k-side:not(.expanded) .k-side-title { display: none; }
-.k-shell .k-side:not(.expanded) .k-side-group { height: 1px; padding: 0; margin: 12px 8px 6px; overflow: hidden; color: transparent; background: var(--line); }
-.k-shell .k-side:not(.expanded) .k-side-panel { padding-inline: 6px; }
-.k-shell .k-side:not(.expanded) .k-side-link, .k-shell .k-side:not(.expanded) .k-side-me { justify-content: center; padding: 0; }
-.k-shell .k-side:not(.expanded) .k-side-me { border-color: transparent; background: none; }
-.k-shell .k-side:not(.expanded) .k-side-link.on { box-shadow: inset 3px 0 0 var(--accent); }
-.k-shell .k-side:not(.expanded) .k-side-others { left: 100%; top: 0; width: 220px; }
-.k-shell .k-side:not(.expanded) .k-side-others .k-side-label { display: inline; }
-.k-shell .k-side:not(.expanded) .k-side-others .k-side-link { justify-content: flex-start; padding: 0 10px; }
-.k-shell .k-side-expand { display: grid; }
-.k-shell .k-side.expanded .k-side-expand svg { transform: rotate(180deg); }
-}
-/* Laptop and wide, on a page that asks for room (the Notes reader): the rail too. */
-@media (min-width: 1000px) {
-.k-shell.compact .k-side:not(.expanded) { flex-basis: 68px; }
-.k-shell.compact .k-side:not(.expanded) .k-side-label, .k-shell.compact .k-side:not(.expanded) .k-side-title { display: none; }
-.k-shell.compact .k-side:not(.expanded) .k-side-group { height: 1px; padding: 0; margin: 12px 8px 6px; overflow: hidden; color: transparent; background: var(--line); }
-.k-shell.compact .k-side:not(.expanded) .k-side-panel { padding-inline: 6px; }
-.k-shell.compact .k-side:not(.expanded) .k-side-link, .k-shell.compact .k-side:not(.expanded) .k-side-me { justify-content: center; padding: 0; }
-.k-shell.compact .k-side:not(.expanded) .k-side-me { border-color: transparent; background: none; }
-.k-shell.compact .k-side:not(.expanded) .k-side-link.on { box-shadow: inset 3px 0 0 var(--accent); }
-.k-shell.compact .k-side:not(.expanded) .k-side-others { left: 100%; top: 0; width: 220px; }
-.k-shell.compact .k-side:not(.expanded) .k-side-others .k-side-label { display: inline; }
-.k-shell.compact .k-side:not(.expanded) .k-side-others .k-side-link { justify-content: flex-start; padding: 0 10px; }
-.k-shell.compact .k-side-expand { display: grid; }
-.k-shell.compact .k-side.expanded .k-side-expand svg { transform: rotate(180deg); }
+/* Tablet and up: the sidebar folds to an icon rail (`.rail`) and widens again from the button at its foot.
+   Tablet and the Notes reader start folded; the button works on every page and the choice is remembered. */
+@media (min-width: 600px) {
+.k-side.rail { flex-basis: 68px; }
+.k-side.rail .k-side-label, .k-side.rail .k-side-title { display: none; }
+.k-side.rail .k-side-group { height: 1px; padding: 0; margin: 12px 8px 6px; overflow: hidden; color: transparent; background: var(--line); }
+.k-side.rail .k-side-panel { padding-inline: 6px; }
+.k-side.rail .k-side-link, .k-side.rail .k-side-me { justify-content: center; padding: 0; }
+.k-side.rail .k-side-me { border-color: transparent; background: none; }
+.k-side.rail .k-side-link.on { box-shadow: inset 3px 0 0 var(--accent); }
+.k-side.rail .k-side-others { left: 100%; top: 0; width: 220px; }
+.k-side.rail .k-side-others .k-side-label { display: inline; }
+.k-side.rail .k-side-others .k-side-link { justify-content: flex-start; padding: 0 10px; }
+.k-side-expand { display: grid; }
+.k-side:not(.rail) .k-side-expand svg { transform: rotate(180deg); }
 }
 
 /* Phone: a slim bar on top; the sheet slides out over the page. */

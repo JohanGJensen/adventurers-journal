@@ -28,8 +28,7 @@
 @media (prefers-color-scheme: dark) { .k-theme button[aria-checked='true'] { background: color-mix(in srgb, var(--accent) 45%, black); color: var(--gilt-hi); } }
 .k-hall-actions .k-theme { margin: 0 0 0 auto; align-self: center; }
 /* On the sidebar's icon rail the switch stands upright. */
-@media (min-width: 600px) and (max-width: 999px) { .k-shell .k-side:not(.expanded) .k-theme { flex-direction: column; margin: 6px auto; } }
-@media (min-width: 1000px) { .k-shell.compact .k-side:not(.expanded) .k-theme { flex-direction: column; margin: 6px auto; } }
+@media (min-width: 600px) { .k-side.rail .k-theme { flex-direction: column; margin: 6px auto; } }
 
 /* Homebrew: the explanation sits in the title plaque, and the library is one parchment shelf. */
 .homebrew-page .list-head .hint { position: relative; margin: 10px 0 0; color: var(--muted); }

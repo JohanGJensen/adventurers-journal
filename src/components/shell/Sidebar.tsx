@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { linkTo } from '../../lib/router';
 import { openPalette } from '../CommandPalette';
 import { ThemeSwitch } from '../kit';
 import type { CharacterSummary } from '../../shared/types';
+import { storage } from '../notes/common';
 import { useCharacterFacts, useCharacters } from './shellData';
 
 export type ShellPage = 'sheet' | 'spells' | 'inventory' | 'lore' | 'log' | 'map' | 'notes';
@@ -51,14 +52,36 @@ function NavLink({ to, icon, current, children }: { to: string; icon: string; cu
   );
 }
 
+/** Folded to the icon rail, or full width with names: the user's last choice, kept for every page. */
+type Fold = 'rail' | 'full';
+const FOLD_KEY = 'aj.sidebar';
+const TABLET = '(max-width: 999px)';
+const useTablet = () =>
+  useSyncExternalStore(
+    (l) => {
+      const mq = window.matchMedia(TABLET);
+      mq.addEventListener('change', l);
+      return () => mq.removeEventListener('change', l);
+    },
+    () => window.matchMedia(TABLET).matches,
+  );
+
 /** The parchment sidebar on every character page: who you're playing, then where to go. */
-export function Sidebar({ characterId, current }: { characterId: number; current: ShellPage }) {
+export function Sidebar({ characterId, current, compact }: { characterId: number; current: ShellPage; compact?: boolean }) {
   const list = useCharacters();
   const { hasMap, hasSpells } = useCharacterFacts(characterId);
   const me = list?.find((c) => c.id === characterId);
   const others = list?.filter((c) => c.id !== characterId) ?? [];
   const [open, setOpen] = useState(false); // phone: the sheet is pulled out over the page
-  const [expanded, setExpanded] = useState(false); // tablet rail: widened to show the names
+  // Tablet and up: until the user picks, tablets and pages that need the width (Notes) start on the rail.
+  const [fold, setFold] = useState<Fold | null>(() => storage.get<Fold | null>(FOLD_KEY, null));
+  const tablet = useTablet();
+  const rail = fold ? fold === 'rail' : tablet || !!compact;
+  const toggleFold = () => {
+    const next: Fold = rail ? 'full' : 'rail';
+    setFold(next);
+    storage.set(FOLD_KEY, next);
+  };
   const [switching, setSwitching] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
 
@@ -84,7 +107,7 @@ export function Sidebar({ characterId, current }: { characterId: number; current
   const base = `/c/${characterId}`;
 
   return (
-    <nav className={`k-side ${open ? 'open' : ''} ${expanded ? 'expanded' : ''}`} aria-label="Journal">
+    <nav className={`k-side ${open ? 'open' : ''} ${rail ? 'rail' : ''}`} aria-label="Journal">
       {/* Phones: a slim bar with who you're playing and the button that pulls the sheet out. */}
       <div className="k-side-bar k-parch">
         <Avatar c={me} size={34} />
@@ -146,8 +169,8 @@ export function Sidebar({ characterId, current }: { characterId: number; current
         <NavLink to="/homebrew" icon={ICONS.homebrew}>Homebrew</NavLink>
         <NavLink to="/" icon={ICONS.all}>All characters</NavLink>
 
-        {/* Tablet rail: widen it to read the names. */}
-        <button type="button" className="k-side-expand" aria-expanded={expanded} aria-label={expanded ? 'Fold the sidebar' : 'Show names in the sidebar'} onClick={() => setExpanded((v) => !v)}>
+        {/* Tablet and up: fold the sidebar to its icons, or widen it to read the names. */}
+        <button type="button" className="k-side-expand" aria-expanded={!rail} aria-label={rail ? 'Show names in the sidebar' : 'Fold the sidebar'} title={rail ? 'Show names' : 'Fold the sidebar'} onClick={toggleFold}>
           <Icon d={ICONS.rail} />
         </button>
       </div>
