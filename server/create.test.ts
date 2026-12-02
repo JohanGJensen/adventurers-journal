@@ -240,6 +240,20 @@ describe('creating through the API', () => {
     expect(play.state.chosenCantrips).toEqual(['Cantrip 1', 'Cantrip 2']);
     expect(play.state.slotsUsed).toEqual([0]);
   });
+
+  test('the chosen race picture stands in until a portrait is added', async () => {
+    const app = createApp(openDb(':memory:'));
+    const c = cls('warlock');
+    const { sheet, extras } = buildSheet(draftFor(c, { lineage: 'elven-lineage-drow', figure: 'female' }), dataFor(c));
+    expect(extras.figure).toBe('female');
+    const post = (body: unknown) => app.fetch(new Request('http://x/api/characters', { method: 'POST', body: JSON.stringify(body) }));
+    expect((await post({ sheet, extras })).status).toBe(201);
+    const list = (await (await app.fetch(new Request('http://x/api/characters'))).json()) as any[];
+    expect(list[0]).toMatchObject({ portrait: null, standIn: '/races/elf-female.webp' });
+    expect((await post({ sheet, extras: { ...extras, figure: 'other' } })).status).toBe(400);
+    const { figure: _f, ...unpicked } = buildSheet(draftFor(c), dataFor(c)).extras;
+    expect(buildCharacter(sheet, unpicked).standIn).toBeNull();
+  });
 });
 
 /* Normalising the SRD */

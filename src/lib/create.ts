@@ -14,6 +14,7 @@ import {
   type SpellEntry,
 } from '../shared/types';
 import { CLASSES, modifier, SKILLS } from './rules';
+import type { Figure } from './races';
 
 export type ScoreMethod = 'array' | 'pointbuy';
 export type BonusMode = '2-1' | '1-1-1';
@@ -75,6 +76,8 @@ export interface CreateDraft {
   name: string;
   alignment: string;
   portrait: string;
+  /** which race picture stands in for the portrait; '' until picked */
+  figure: Figure | '';
 }
 
 const eights = () => Object.fromEntries(ABILITY_KEYS.map((k) => [k, 8])) as Record<AbilityKey, number>;
@@ -106,6 +109,7 @@ export const emptyDraft = (): CreateDraft => ({
   name: '',
   alignment: '',
   portrait: '',
+  figure: '',
 });
 
 /** The loaded SRD details the draft refers to. */
@@ -428,6 +432,7 @@ export function buildSheet(d: CreateDraft, data: CreateData): { sheet: unknown; 
   const seen = new Set<string>();
   const extras: CharacterExtras = {
     ...(d.portrait.trim() ? { portrait: d.portrait.trim() } : {}),
+    ...(d.figure ? { figure: d.figure } : {}),
     bonusSpells: bonusSpells.filter((s) => {
       const k = s.name.toLowerCase();
       if (seen.has(k)) return false;

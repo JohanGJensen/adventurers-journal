@@ -83,6 +83,7 @@ export function asExtras(v: unknown): import('../src/shared/types').CharacterExt
   if (!isObj(v)) return bad('extras must be an object');
   const out: import('../src/shared/types').CharacterExtras = {};
   if (v.portrait !== undefined) out.portrait = asPortrait(v.portrait);
+  if (v.figure !== undefined) out.figure = v.figure === 'male' || v.figure === 'female' ? v.figure : bad('figure must be male or female');
   if (v.bonusCantrips !== undefined) out.bonusCantrips = isInt(v.bonusCantrips) ? v.bonusCantrips : bad('bonusCantrips must be an integer');
   const spellList = (x: unknown, name: string, withSource: boolean) => {
     if (!Array.isArray(x)) return bad(`${name} must be an array`);

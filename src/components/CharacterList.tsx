@@ -202,7 +202,7 @@ function Hero({ c, v, campaigns, onSaved, onAssign, onRemove }: { c: CharacterSu
         {/* The frame opens the hero, like the name; keyboard and screen readers use the name link. */}
         <a className="k-frame" {...linkTo(`/c/${c.id}`)} tabIndex={-1} aria-hidden="true">
           <span className="k-canvas">
-            {c.portrait ? <img src={c.portrait} alt="" /> : <span className="k-canvas-ini">{initials(c.name)}</span>}
+            {c.portrait || c.standIn ? <img src={(c.portrait ?? c.standIn)!} alt="" /> : <span className="k-canvas-ini">{initials(c.name)}</span>}
             <CandleLight />
           </span>
         </a>

@@ -22,7 +22,7 @@ import {
   type MagicInitiatePick,
 } from '../../lib/create';
 import { fetchClassSpellList, type ClassSpell } from '../../lib/api';
-import { FIGURES, raceImage } from '../../lib/races';
+import { FIGURES, raceImage, type Figure } from '../../lib/races';
 import { ABILITIES, ABILITY_NAMES, SKILLS, fmt, modifier, titleCase, type Ability } from '../../lib/rules';
 import type { Campaign, CreateOptions, CreateText, EquipOption, NameChoice } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
@@ -159,12 +159,34 @@ export function ClassStep({ d, data, options, patch }: StepProps) {
 /* 2. Species */
 
 /** The species' male and female pictures side by side; nothing for a species we have none of. */
-function RacePair({ race, large }: { race: string; large?: boolean }) {
+function RacePair({ race }: { race: string }) {
   if (!raceImage(race, 'male')) return null;
   return (
-    <span className={`pick-race ${large ? 'large' : ''}`} aria-hidden>
+    <span className="pick-race" aria-hidden>
       {FIGURES.map((f) => <img key={f} src={raceImage(race, f)!} alt="" loading="lazy" />)}
     </span>
+  );
+}
+
+/** Pick one of the species' two pictures; it stands in for the portrait until one is added. */
+function FigurePick({ race, figure, onPick }: { race: string; figure: Figure | ''; onPick: (f: Figure) => void }) {
+  if (!raceImage(race, 'male')) return null;
+  return (
+    <div className="pick-race large" role="radiogroup" aria-label="Race picture">
+      {FIGURES.map((f) => (
+        <button
+          key={f}
+          type="button"
+          role="radio"
+          aria-checked={figure === f}
+          className={`figure-choice ${figure === f ? 'sel' : ''}`}
+          onClick={() => onPick(f)}
+        >
+          <img src={raceImage(race, f)!} alt="" loading="lazy" />
+          <span>{f === 'male' ? 'Male' : 'Female'}</span>
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -198,7 +220,7 @@ export function SpeciesStep({ d, data, options, patch }: StepProps) {
       {sp && (
         <section className="card pick-detail">
           <h2>{sp.name}</h2>
-          <RacePair race={sp.index} large />
+          <FigurePick race={sp.index} figure={d.figure} onPick={(figure) => patch({ figure })} />
           {sp.lineages.length > 0 && (
             <>
               <h3>{sp.lineageLabel}</h3>
@@ -787,13 +809,14 @@ export function DetailsStep({
 }: StepProps & { campaigns: Campaign[]; campaignId: number | ''; onCampaign: (id: number | '') => void }) {
   const [error, setError] = useState('');
   const picker = usePortraitPicker();
+  const standIn = d.figure ? raceImage(d.speciesIndex, d.figure) : null;
   return (
     <section className="card details-card">
       <h2>Who are they?</h2>
       <div className="details-grid">
         <div className="portrait-pick">
-          {d.portrait ? (
-            <img className="portrait" src={d.portrait} alt="Portrait preview" />
+          {d.portrait || standIn ? (
+            <img className="portrait" src={d.portrait || standIn!} alt="Portrait preview" />
           ) : (
             <div className="portrait portrait-initials" aria-hidden="true">
               {d.name.trim() ? d.name.trim().split(/\s+/).map((w) => w[0]).slice(0, 2).join('') : '?'}

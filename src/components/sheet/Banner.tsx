@@ -81,8 +81,9 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
     setAmount('');
   };
 
-  const portrait = c.portrait ? (
-    <img className="k-banner-portrait" src={c.portrait} alt={`Portrait of ${c.name}`} />
+  const face = c.portrait ?? c.standIn;
+  const portrait = face ? (
+    <img className="k-banner-portrait" src={face} alt={`Portrait of ${c.name}`} />
   ) : (
     <div className="k-banner-portrait initials" aria-hidden="true">
       {c.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}
@@ -323,7 +324,7 @@ function PinBar({ c, play, ac, show, slotRows }: { c: Character; play: PlayApi; 
   return (
     <div className={`k-pinbar ${show ? 'show' : ''}`} aria-hidden={!show}>
       <div className="k-pinbar-in k-parch">
-        {c.portrait ? <img src={c.portrait} alt="" /> : <span className="k-pinbar-dot" />}
+        {c.portrait || c.standIn ? <img src={(c.portrait ?? c.standIn)!} alt="" /> : <span className="k-pinbar-dot" />}
         <strong className="k-pinbar-name">{c.name}</strong>
         <span className="k-pinbar-hp">
           <span className="k-vl">HP</span> <b>{state.hp}</b>/{c.hitPoints}

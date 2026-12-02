@@ -30,7 +30,8 @@ const ICONS = {
 
 function Avatar({ c, size }: { c: CharacterSummary | undefined; size: number }) {
   const style = { width: size, height: size };
-  if (c?.portrait) return <img className="k-side-avatar" src={c.portrait} alt="" style={style} />;
+  const face = c?.portrait ?? c?.standIn;
+  if (face) return <img className="k-side-avatar" src={face} alt="" style={style} />;
   const initials = (c?.name ?? '?')
     .split(/\s+/)
     .map((w) => w[0])

@@ -1,4 +1,5 @@
 import { CLASS_FEATURES, LAND_SUBCLASS, LAND_TYPES, type Feature } from '../data/supplement';
+import { raceImage } from './races';
 import {
   homebrewIndex,
   type AbilityBonus,
@@ -43,6 +44,8 @@ export interface Skill {
 export interface Character {
   name: string;
   portrait: string | null;
+  /** the chosen race picture, shown when there's no portrait */
+  standIn: string | null;
   race: string;
   className: string;
   level: number;
@@ -298,6 +301,7 @@ export function buildCharacter(
   return {
     name: data.characterName,
     portrait: extras.portrait ?? null,
+    standIn: extras.figure ? raceImage(raceLabel, extras.figure) : null,
     race: raceLabel,
     className: titleCase(cls.value),
     classKey: cls.value,

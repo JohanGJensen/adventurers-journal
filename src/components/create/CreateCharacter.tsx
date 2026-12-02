@@ -35,6 +35,7 @@ import {
   SpellsStep,
 } from './steps';
 import { Loader } from '../Loader';
+import { raceImage } from '../../lib/races';
 
 const DRAFT_KEY = 'create-draft-v1';
 
@@ -287,11 +288,12 @@ export function CreateCharacter() {
 function Summary({ d, data, preview }: { d: CreateDraft; data: CreateData; preview: Character | null }) {
   const scores = finalScores(d, data.background);
   const lineage = data.species?.lineages.find((l) => l.index === d.lineage);
+  const face = d.portrait || (d.figure ? raceImage(d.speciesIndex, d.figure) : null);
   return (
     <aside className="card create-summary" aria-label="Character so far">
       <div className="summary-head">
-        {d.portrait ? (
-          <img className="mini-portrait" src={d.portrait} alt="" />
+        {face ? (
+          <img className="mini-portrait" src={face} alt="" />
         ) : (
           <span className="mini-portrait portrait-initials">
             <ClassEmblem classKey={d.classIndex || null} className="emblem" />
