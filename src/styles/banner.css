@@ -107,7 +107,7 @@ button.k-chip:hover { border-color: var(--gilt); }
 .k-ribbon-tab {
   display: inline-flex; align-items: center; min-height: 44px; padding: 10px 18px 8px; box-sizing: border-box;
   border: 1px solid rgb(90 60 25 / 45%); border-top: 0; border-radius: 0 0 4px 4px; text-decoration: none;
-  background: linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px, var(--card);
+  background: var(--surface);
   color: var(--muted); font: 400 18px 'IM Fell English SC', serif; letter-spacing: .04em; box-shadow: 0 4px 8px rgb(30 20 5 / 28%);
   transition: padding var(--dur-fast);
 }

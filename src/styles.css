@@ -1,5 +1,6 @@
-/* The castle stylesheet, in cascade order. Each partial is one area; the kit (shared redesign pieces) comes last. */
+/* The Candlelit Hall stylesheet, in cascade order. Each partial is one area; the kit (shared redesign pieces) comes last. */
 @import './styles/tokens.css';
+@import './styles/frame.css';
 @import './styles/base.css';
 @import './styles/sheet.css';
 @import './styles/dice.css';

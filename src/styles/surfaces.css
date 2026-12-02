@@ -1,46 +1,52 @@
-/* ---------- Castle surfaces: parchment hung on stone ---------- */
-/* Parchment sheets: textured paper, a hairline gilt rule inside the edge, square-ish corners. */
+/* ---------- Hall surfaces: smooth panels lit from above, edged in a gilt frame ---------- */
+/* Every panel shares --surface (tokens.css): light catching the top half over a gentle fall in tone. Depth comes from the
+   gold highlight along the top edge and a soft shadow; the gilt frame (frame.css) rides on ::before. */
 .card, .tray-panel, .toast, .dialog:not(.tome), .browser:not(.tome), .drawer:not(.tome) {
-  /* a wash of plain paper over the texture keeps the mottling quiet behind text */
-  background: linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px repeat, var(--card);
+  background: var(--surface);
+}
+.card, .tray-panel, .dialog:not(.tome), .browser:not(.tome), .drawer:not(.tome) {
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gilt-hi) 30%, transparent), var(--shadow);
 }
 .hint { font-size: .86rem; }
-.card { position: relative; border-radius: 3px; border-color: rgb(90 60 25 / 45%); }
+.card { position: relative; border-radius: 12px; padding: 18px 20px 20px; }
 .card::before {
-  content: ''; position: absolute; inset: 4px; pointer-events: none;
-  border: 1px solid var(--gilt); border-radius: 2px; opacity: .35;
+  content: ''; position: absolute; inset: 3px; pointer-events: none; z-index: 0;
+  background: var(--gilt); opacity: .6; -webkit-mask: var(--frame); mask: var(--frame);
 }
-.card h2, .list-head h1 { font-family: 'IM Fell English SC', Cinzel, Georgia, serif; font-weight: 400; letter-spacing: .03em; }
-.card > h2, .card > .card-head h2 {
-  font-size: 1.3rem; color: var(--heading); padding-bottom: 12px; margin-bottom: .7rem;
-  background: var(--rule) center bottom / 100% 14px no-repeat;
+/* Section titles: small gold capitals after a glowing diamond, over a gilt rule that fades at both ends. */
+.card > h2, .card > .card-head h2, .k-label {
+  display: flex; align-items: center; gap: 9px;
+  font: 600 .78rem/1.3 Cinzel, Georgia, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gilt);
 }
+.card > h2::before, .card > .card-head h2::before, .k-label::before {
+  content: ''; flex: none; width: 6px; height: 6px; transform: rotate(45deg); background: var(--gilt); box-shadow: 0 0 6px var(--gilt-hi);
+}
+.card > h2 { padding-bottom: 12px; margin-bottom: .8rem; background: var(--rule) center bottom / 100% 14px no-repeat; }
 .card-head { align-items: center; }
-.card > .card-head { background: var(--rule) center bottom / 100% 14px no-repeat; margin-bottom: .7rem; }
-.card > .card-head h2 { background: none; margin-bottom: 0; }
-.card h3 { font-family: 'IM Fell English SC', Cinzel, serif; font-size: .95rem; text-transform: none; letter-spacing: .04em; font-weight: 400; color: var(--muted); }
-.card h3::before { content: '\2767\FE0E'; color: var(--accent-2); margin-right: .4em; font-size: .85em; }
+.card > .card-head { padding-bottom: 10px; background: var(--rule) center bottom / 100% 14px no-repeat; margin-bottom: .8rem; }
+.card > .card-head h2 { margin-bottom: 0; }
+.card h3 { font: 600 .72rem Cinzel, Georgia, serif; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); }
+.list-head h1 { font-family: Cinzel, Georgia, serif; font-weight: 700; letter-spacing: .03em; }
 
-/* Nothing is written straight on the wall: page titles hang on parchment plaques, and the footer, the plain nav
-   rows and loading or error messages are small parchment slips. */
+/* Nothing floats loose on the hall: page titles sit on a panel, and the footer, the plain nav rows and loading or error
+   messages are small panels too. */
 .list-head, .sheet-nav, footer:not([class]), .loading > p, .loading > a, .loader-page .loader-label, .log-filters {
   position: relative; color: var(--ink); text-shadow: none;
-  background: linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px repeat, var(--card);
-  border: 1px solid rgb(90 60 25 / 45%); border-radius: 3px; box-shadow: var(--shadow);
+  background: var(--surface);
+  border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--gilt-hi) 30%, transparent), var(--shadow);
 }
-.list-head { padding: 14px 20px; border-top: 4px solid var(--accent); margin-bottom: 18px; }
-.list-head::before { content: ''; position: absolute; inset: 5px; border: 1px solid var(--gilt); border-radius: 2px; opacity: .4; pointer-events: none; }
-.list-head h1 { position: relative; color: var(--heading); text-shadow: none; font: 400 clamp(1.8rem, 4vw, 2.4rem)/1.15 'IM Fell English SC', Cinzel, serif; letter-spacing: .03em; }
-.sheet-nav { display: inline-flex; flex-wrap: wrap; gap: 16px; padding: 8px 14px; }
+.list-head { padding: 18px 24px; margin-bottom: 18px; }
+.list-head::before { content: ''; position: absolute; inset: 4px; pointer-events: none; background: var(--gilt); opacity: .75; -webkit-mask: var(--frame-grand); mask: var(--frame-grand); }
+.list-head h1 { position: relative; color: var(--heading); text-shadow: 0 1px 0 var(--sheen); font-size: clamp(1.7rem, 3.6vw, 2.3rem); line-height: 1.15; }
+.sheet-nav { display: inline-flex; flex-wrap: wrap; gap: 16px; padding: 8px 16px; border-radius: 999px; }
 .sheet-nav a { color: var(--accent); text-decoration-color: var(--gilt); text-underline-offset: 3px; text-shadow: none; }
-footer:not([class]) { display: table; margin: 24px auto 0; padding: 4px 14px; font-size: .85rem; color: var(--muted); }
+footer:not([class]) { display: table; margin: 24px auto 0; padding: 4px 16px; font-size: .85rem; color: var(--muted); border-radius: 999px; }
 footer:not([class]) a { color: var(--accent); text-shadow: none; }
-.loading > p, .loading > a, .loader-page .loader-label { padding: 8px 16px; }
+.loading > p, .loading > a, .loader-page .loader-label { padding: 8px 18px; border-radius: 999px; }
 .loading > a { display: inline-block; margin-top: 8px; color: var(--accent); }
 .log-filters { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; }
-@media (prefers-color-scheme: dark) {
-  .list-head, .sheet-nav, footer:not([class]), .loading > p, .loading > a, .loader-page .loader-label, .log-filters { border-color: rgb(236 210 160 / 20%); }
-}
 
 /* Header: a banner in the class colours across the top of a parchment panel. */
 .subtitle { color: var(--muted); font-style: italic; }
@@ -50,18 +56,26 @@ footer:not([class]) a { color: var(--accent); text-shadow: none; }
 
 /* Iron-banded HP bar */
 
-/* Buttons: wax-dark accent with a bevel; ghost buttons are inked outlines. */
-.btn { border-radius: 3px; font-weight: 600; letter-spacing: .02em; box-shadow: inset 0 1px 0 rgb(255 255 255 / 22%), inset 0 -2px 0 rgb(0 0 0 / 22%), 0 1px 0 rgb(0 0 0 / 20%); }
-.btn.ghost { box-shadow: none; background: rgb(255 250 235 / 18%); }
-.row, .spell, .note-row, .choice, .icon-btn { border-radius: 3px; }
-.chip { border-radius: 3px; }
-.death, .concentration { border-radius: 3px; border: 1px solid var(--line); }
+/* Buttons: pills set in small capitals. The main action is the class colour, lit from above and glowing faintly;
+   ghost buttons are a gilt outline that warms to gold on hover. */
+.btn {
+  border-radius: 999px; padding: 7px 18px; font: 600 .74rem/1.4 Cinzel, Georgia, serif; letter-spacing: .14em; text-transform: uppercase;
+  background: linear-gradient(180deg, var(--accent-2), var(--accent)); border-color: transparent; color: var(--card);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 4px 14px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.btn.ghost { box-shadow: none; background: transparent; border-color: var(--line); color: var(--ink); }
+.btn.ghost:not(:disabled):hover { border-color: var(--gilt); color: var(--gilt); filter: none; }
+.btn.danger { background: linear-gradient(180deg, var(--hp-hi), var(--hp)); box-shadow: inset 0 1px 0 rgb(255 255 255 / 30%), 0 4px 14px color-mix(in srgb, var(--hp) 35%, transparent); }
+.btn.small { padding: 3px 12px; font-size: .66rem; }
+.row, .spell, .note-row, .choice, .icon-btn { border-radius: 8px; }
+.chip { border-radius: 999px; }
+.death, .concentration { border-radius: 10px; border: 1px solid var(--line); }
 .tray-toggle { border: 2px solid var(--gilt); box-shadow: 0 4px 14px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 30%); background: radial-gradient(circle at 35% 30%, var(--accent-2), var(--accent) 70%); }
-.tray-panel, .toast { border-radius: 4px; }
+.tray-panel, .toast { border-radius: 12px; }
 
 /* Character list: each card wears its class colours and emblem. */
-.char-card { border-top: 4px solid var(--accent); }
-.char-link strong { color: var(--heading); font-family: 'IM Fell English SC', Cinzel, serif; font-weight: 400; font-size: 1.2rem; display: flex; align-items: center; gap: 6px; }
+
+.char-link strong { color: var(--heading); font-family: Cinzel, Georgia, serif; font-weight: 700; font-size: 1.1rem; display: flex; align-items: center; gap: 6px; }
 .mini-portrait { border: 2px solid var(--accent); box-shadow: 0 0 0 1px var(--gilt); }
 .emblem { width: 1em; height: 1em; flex: none; }
 .inline-emblem { width: 1.1em; height: 1.1em; color: var(--accent-2); }
@@ -72,8 +86,8 @@ footer:not([class]) a { color: var(--accent); text-shadow: none; }
 .rune-card { transition: transform .25s ease, box-shadow .3s ease; }
 .rune-card::before { transition: opacity .3s, border-color .3s, box-shadow .3s; }
 .rune-card::after {
-  content: ''; position: absolute; inset: -1px; top: -4px; z-index: 1; pointer-events: none;
-  padding: 2px; border-radius: 4px; opacity: 0; transition: opacity .35s;
+  content: ''; position: absolute; inset: -1px; z-index: 1; pointer-events: none;
+  padding: 2px; border-radius: 13px; opacity: 0; transition: opacity .35s;
   background: conic-gradient(from var(--rune-angle),
     transparent 0 62%, color-mix(in srgb, var(--glow) 40%, transparent) 74%,
     var(--glow) 84%, rgb(255 255 255 / 85%) 87%, var(--glow) 90%, transparent 97%);
@@ -87,7 +101,7 @@ footer:not([class]) a { color: var(--accent); text-shadow: none; }
   animation: rune-breathe 2.4s ease-in-out infinite alternate;
 }
 .rune-card:is(:hover, :focus-within)::before {
-  opacity: .9; border-color: var(--glow);
+  opacity: .95; background: var(--glow);
   box-shadow: 0 0 6px color-mix(in srgb, var(--glow) 60%, transparent), inset 0 0 6px color-mix(in srgb, var(--glow) 35%, transparent);
 }
 .rune-card:is(:hover, :focus-within)::after { opacity: 1; animation: rune-spin 2.4s linear infinite; }

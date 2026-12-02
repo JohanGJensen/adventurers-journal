@@ -63,7 +63,7 @@
 .pick-race.large img { width: 132px; height: 132px; border-width: 3px; box-shadow: 0 0 0 2px var(--gilt), 0 4px 12px rgb(0 0 0 / 30%); }
 .pick-tag { margin-top: 6px; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .pick-traits { margin-top: 4px; font-size: .8rem; color: var(--muted); }
-.pick-card.sel { box-shadow: 0 0 0 2px var(--accent), var(--shadow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px repeat, var(--card); }
+.pick-card.sel { box-shadow: 0 0 0 2px var(--accent), var(--shadow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
 .pick-card.sel::before { opacity: .9; border-color: var(--glow); }
 .pick-card:not(.rune-card):hover { border-color: var(--accent-2); }
 .pick-custom { border-top-style: dashed; border-top-color: var(--gilt); }

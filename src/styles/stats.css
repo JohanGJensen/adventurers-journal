@@ -60,7 +60,7 @@
 .k-spell-chip .school-icon { width: 20px; height: 20px; color: var(--accent); }
 
 /* The last roll: a parchment slip with the d20 that tumbled in; gold on a natural 20. */
-.toast.k-roll-slip { gap: 12px; padding: 8px 16px 8px 8px; background: linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px, var(--card); border-color: color-mix(in srgb, var(--gilt) 60%, transparent); animation: k-unroll .45s var(--ease-spring) both; }
+.toast.k-roll-slip { gap: 12px; padding: 8px 16px 8px 8px; background: var(--surface); border-color: color-mix(in srgb, var(--gilt) 60%, transparent); animation: k-unroll .45s var(--ease-spring) both; }
 .k-roll-label { font: 500 16px 'EB Garamond', serif; }
 .k-die {
   width: 40px; height: 40px; flex: none; display: grid; place-items: center; font: 900 16px Cinzel, serif; color: #f3eee1;
