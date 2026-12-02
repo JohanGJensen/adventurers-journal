@@ -252,7 +252,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
           </div>
 
           <div className="k-rests">
-            <button className="btn ghost" onClick={play.shortRest} title="Restores short-rest resources and one Wild Shape use">Short rest</button>
+            <button className="btn ghost" onClick={play.shortRest} title={c.rules.caster === 'pact' ? 'Restores short-rest resources and your Pact Magic slots' : 'Restores short-rest resources and one Wild Shape use'}>Short rest</button>
             <button className="btn" onClick={longRest}>Long rest</button>
           </div>
         </div>
