@@ -257,7 +257,11 @@ export function usePlayState(c: Character, characterId: number) {
     );
   };
 
-  /** Short rest: short-recharge resources come back, and one Wild Shape use (2024 rule). Hit dice are spent separately. */
+  /**
+   * Short rest: short-recharge resources come back, one Wild Shape use (2024 rule), and a warlock's Pact Magic slots.
+   * Hit dice are spent separately.
+   */
+  const pact = c.rules.caster === 'pact';
   const shortRest = () =>
     update(
       (s) => ({
@@ -265,8 +269,9 @@ export function usePlayState(c: Character, characterId: number) {
         resourcesUsed: Object.fromEntries(
           Object.entries(s.resourcesUsed).filter(([k]) => c.resources.find((r) => r.key === k)?.recharge !== 'short'),
         ),
+        ...(pact ? { slotsUsed: c.slots.map(() => 0) } : {}),
       }),
-      { type: 'rest', summary: 'Short rest (short-rest resources restored)' },
+      { type: 'rest', summary: pact ? 'Short rest (short-rest resources and Pact Magic slots restored)' : 'Short rest (short-rest resources restored)' },
     );
 
   /** Waits until every local change is saved, so a server-side change (level-up) builds on it. */
