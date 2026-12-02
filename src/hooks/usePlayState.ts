@@ -10,6 +10,7 @@ export { CONDITIONS } from '../shared/state';
 
 const SAVE_DELAY = 300;
 const RETRY_DELAY = 3000;
+const MAX_RETRY_DELAY = 30000;
 
 type Patch = Partial<PlayState>;
 type Describe = EventIn | ((before: PlayState, after: PlayState) => EventIn | null) | null;
@@ -29,6 +30,8 @@ export function usePlayState(c: Character, characterId: number) {
   const dirty = useRef(false);
   const saving = useRef(false);
   const again = useRef(false);
+  /** Failed saves in a row; the retry waits longer each time and the error toast shows only on the first. */
+  const failures = useRef(0);
 
   const adopt = useCallback((s: PlayState, v: number) => {
     cur.current = s;
@@ -71,21 +74,37 @@ export function usePlayState(c: Character, characterId: number) {
     saving.current = false;
     if (r.data) {
       version.current = r.data.version;
+      if (failures.current) toast('Saved');
+      failures.current = 0;
     } else if (r.status === 409 && r.body?.state) {
       // Another tab saved first. Its state wins; our unsaved changes are dropped.
       pending.current = [];
       dirty.current = false;
       again.current = false;
+      failures.current = 0;
       adopt(r.body.state, r.body.version);
       toast('Changed in another tab — reloaded the latest play state');
       return;
-    } else if (r.status === 0) {
+    } else if (r.status === 0 || r.status >= 500) {
+      // Offline or a server fault: keep the change and its history, and try again later.
       pending.current.unshift(...events);
       dirty.current = true;
-      setTimeout(() => void flush(), RETRY_DELAY);
+      if (!failures.current) toast(`Could not save: ${r.error}. Trying again…`, 'error');
+      setTimeout(() => void flush(), Math.min(MAX_RETRY_DELAY, RETRY_DELAY * 2 ** failures.current));
+      failures.current++;
       return;
     } else {
-      toast(`Could not save: ${r.error}`, 'error');
+      // The server refused this state, so sending it again won't help: go back to the last saved copy.
+      failures.current = 0;
+      saving.current = true;
+      const saved = await api<{ state: PlayState; version: number }>('GET', `/characters/${characterId}/play`);
+      saving.current = false;
+      if (saved.data && !dirty.current) {
+        adopt(saved.data.state, saved.data.version);
+        toast(`Could not save: ${r.error}. Went back to the last saved state.`, 'error');
+      } else {
+        toast(`Could not save: ${r.error}`, 'error');
+      }
     }
     if (again.current) {
       again.current = false;
