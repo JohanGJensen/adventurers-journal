@@ -213,6 +213,8 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 <span className="k-box-row" key={r.level}>
                   <small>{ORD[r.level - 1]}</small>
                   <Pips total={r.max} filled={r.left} label={`${ORD[r.level - 1]}-level slots: ${r.left} of ${r.max} left`} />
+                  <button className="k-x" disabled={r.left <= 0} onClick={() => play.useSlot(r.level)} aria-label={`Spend a ${ORD[r.level - 1]}-level slot`} title="Spend one">−</button>
+                  <button className="k-x" disabled={r.left >= r.max} onClick={() => play.restoreSlot(r.level)} aria-label={`Regain a ${ORD[r.level - 1]}-level slot`} title="Regain one">+</button>
                 </span>
               ))}
             </div>
