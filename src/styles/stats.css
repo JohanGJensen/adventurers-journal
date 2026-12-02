@@ -80,3 +80,7 @@
   .k-coins { gap: 20px 4px; }
   .k-rolls button { padding: 0 8px; }
 }
+
+/* Spell save DC and spell attack at the top of Today's spells. */
+.k-today-numbers { margin-bottom: 12px; }
+.k-today-numbers .k-box { min-width: 0; flex: 1; }
