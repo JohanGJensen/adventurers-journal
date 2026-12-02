@@ -119,19 +119,20 @@ This starts Vite (with hot reload for the UI), rebuilds the Electron main proces
 | `bun run lore`          | Read and write a character's lore in the database (for `/character-lore`) |
 | `bun run note`          | Create campaign notes in the database (for `/campaign-note`)          |
 
-Two standalone scripts aren't wired into `package.json`, because you rarely need them:
+One standalone script isn't wired into `package.json`, because you rarely need it:
 
-- `bun scripts/gen-textures.ts` regenerates the parchment and leather textures in `public/textures/`.
 - `bun scripts/check-levels.ts [class]` compares the class tables in `src/lib/rules.ts` with the SRD API (needs network).
 
 ### The look
 
-The castle look (stone wall, parchment, gilt, class colours, IM Fell English SC, Cinzel and EB Garamond) is built
-from a small kit in `src/components/kit/` and `src/styles/kit.css`. In dev builds, open `/kit` to see every piece in
-every state, with a class picker; switch the OS theme or the in-app switch for night. `src/styles.css` imports one
-stylesheet per area from `src/styles/` in cascade order. Night rules are written inside
-`@media (prefers-color-scheme: dark)`; a PostCSS plugin (`scripts/build/themeSwitch.ts`) lets the theme switch force them.
-Nothing is written straight on the wall: text sits on parchment.
+The look is the "Candlelit Hall": smooth panels lit from above on a warm hall (limestone by day, near-black by night),
+gilt hairline frames, class colours for what is yours and ember only for hit points, with IM Fell English SC, Cinzel and
+EB Garamond. There are no texture images; the gilt frame is a CSS mask in `src/styles/frame.css`, and the colours and
+surfaces are tokens in `src/styles/tokens.css`. The pieces live in a small kit in `src/components/kit/` and
+`src/styles/kit.css`. In dev builds, open `/kit` to see every piece in every state, with a class picker; switch the OS
+theme or the in-app switch for night. `src/styles.css` imports one stylesheet per area from `src/styles/` in cascade
+order. Night rules are written inside `@media (prefers-color-scheme: dark)`; a PostCSS plugin
+(`scripts/build/themeSwitch.ts`) lets the theme switch force them. Nothing is written straight on the hall: text sits on a panel.
 
 ### Project structure
 
