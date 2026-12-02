@@ -150,7 +150,7 @@ export function CommandPalette() {
       const s = score(label, pq);
       if (s) out.push({ id: `p-${to}`, group: 'Go to', label, run: go(to), s: t.startsWith('>') ? s + 5 : s });
     }
-    if (t && !t.startsWith('>')) for (const h of heroes) add({ id: `h-${h.id}`, group: 'Heroes', label: h.name, hint: h.subtitle, icon: h.portrait, run: go(`/c/${h.id}`) });
+    if (t && !t.startsWith('>')) for (const h of heroes) add({ id: `h-${h.id}`, group: 'Heroes', label: h.name, hint: h.subtitle, icon: h.portrait ?? h.standIn, run: go(`/c/${h.id}`) });
     return out.sort((a, b) => b.s - a.s).slice(0, 12);
   }, [q, ci, heroes, charId]);
 

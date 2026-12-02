@@ -137,3 +137,8 @@
   .create-foot .btn { flex: 1; }
 }
 
+.figure-choice { display: grid; justify-items: center; gap: 6px; padding: 6px 6px 4px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: .85rem; cursor: pointer; }
+.figure-choice:hover { border-color: var(--line); color: var(--ink); }
+.figure-choice:not(.sel) img { filter: saturate(.55); opacity: .8; }
+.figure-choice.sel { color: var(--accent); background: var(--accent-soft); }
+.pick-race.large .figure-choice.sel img { box-shadow: 0 0 0 3px var(--accent), 0 4px 12px rgb(0 0 0 / 30%); }

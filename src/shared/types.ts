@@ -52,6 +52,8 @@ export interface SpellEntry {
 /** Per-character data the sheet export doesn't contain. */
 export interface CharacterExtras {
   portrait?: string;
+  /** which of the race's two pictures stands in while there's no portrait */
+  figure?: 'male' | 'female';
   /** always-known spells from race, feats etc. */
   bonusSpells?: SpellEntry[];
   /** extra class cantrips (e.g. Druid Primal Order: Magician) */
@@ -121,6 +123,8 @@ export interface CharacterSummary {
   campaignId: number | null;
   seedKey: string | null;
   portrait: string | null;
+  /** the chosen race picture, shown when there's no portrait */
+  standIn: string | null;
   subtitle: string;
   /** lowercase class id (e.g. "druid") for theming; null if the sheet can't be derived */
   classKey: string | null;
