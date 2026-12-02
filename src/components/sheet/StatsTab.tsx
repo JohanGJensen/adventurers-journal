@@ -131,12 +131,14 @@ function Actions({ c, inventory }: { c: Character; inventory: InventoryApi }) {
   );
 }
 
-/** The spells ready today, as chips that open the Spells tab. */
+/** Spell save DC and spell attack, then the spells ready today as chips that open the Spells tab. */
 function TodaysSpells({ c, play, characterId }: { c: Character; play: PlayApi; characterId: number }) {
+  const { roll } = useDice();
   const names = knownSpells(c, play.state).map((s) => s.name);
   const info = useSpellInfo(names);
   const spells = knownSpells(c, play.state, (n) => info.get(n)?.level ?? cachedSpellLevel(c.classKey, n));
-  if (!spells.length) return null;
+  const caster = c.spellAbility !== null;
+  if (!spells.length && !caster) return null;
   const cantrips = spells.filter((s) => s.level === 0);
   const leveled = spells.filter((s) => s.level > 0);
   const chip = (name: string) => {
@@ -153,6 +155,15 @@ function TodaysSpells({ c, play, characterId }: { c: Character; play: PlayApi; c
   return (
     <Parchment as="section" gilt className="k-card" aria-labelledby="k-today-h">
       <h2 id="k-today-h" className="k-h2">Today’s spells</h2>
+      {caster && (
+        <div className="k-casting-row k-today-numbers">
+          <div className="k-box"><span className="k-vl">Save DC</span><span className="k-box-n">{c.spellSaveDC}</span></div>
+          <button className="k-box k-box-btn" onClick={(e) => roll('Spell attack', 20, 1, c.spellAttack, modeFromEvent(e))} aria-label={`Roll a spell attack, ${fmt(c.spellAttack)}`}>
+            <span className="k-vl">Spell attack</span><span className="k-box-n">{fmt(c.spellAttack)}</span>
+          </button>
+          <div className="k-box"><span className="k-vl">Ability</span><span className="k-box-n">{c.spellAbility}</span></div>
+        </div>
+      )}
       {cantrips.length > 0 && (
         <>
           <h3 className="k-h3">Cantrips</h3>
