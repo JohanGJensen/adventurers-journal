@@ -167,6 +167,27 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
     return true;
   }, [refresh, loadRefs, loadBacklinks]);
 
+  // Leaving the Notes page (the sidebar, another hero) or closing the window saves the open draft, like switching notes does.
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => () => void saveRef.current(), []);
+  useEffect(() => {
+    const onHide = () => {
+      const id = currentId.current;
+      const d = draftRef.current;
+      if (id === null || !d || (saved.current && sameDraft(d, saved.current))) return;
+      saved.current = d;
+      void fetch(`/api/notes/${id}`, {
+        method: 'PATCH',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(draftBody(d)),
+      });
+    };
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, []);
+
   // Open whatever note the URL names, saving the one we're leaving first.
   useEffect(() => {
     void save();
