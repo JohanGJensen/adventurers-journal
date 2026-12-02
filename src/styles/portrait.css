@@ -10,7 +10,18 @@
   font: italic .95rem 'EB Garamond', serif; text-align: center; opacity: 0; transition: opacity .2s;
 }
 .portrait-upload-icon { width: 28px; height: 28px; filter: drop-shadow(0 0 4px var(--glow)); }
-.portrait-upload.compact .portrait-upload-icon { width: 20px; height: 20px; }
+/* Badge: a small round quill button, with the remove button beside it. */
+.portrait-upload.badge { display: flex; align-items: center; gap: 4px; }
+.portrait-upload-badge {
+  display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; cursor: pointer;
+  border: 1px solid var(--gilt); background: var(--card); color: var(--ink); box-shadow: var(--shadow);
+  transition: transform var(--dur-fast, .15s);
+}
+.portrait-upload-badge .portrait-upload-icon { width: 18px; height: 18px; filter: none; }
+.portrait-upload-badge:hover { transform: scale(1.08); }
+.portrait-upload-badge:focus-within { outline: 2px solid var(--gilt); outline-offset: 2px; }
+.portrait-upload.busy .portrait-upload-badge { animation: sigil-calm 1s ease-in-out infinite alternate; }
+.portrait-upload.badge .portrait-remove { position: static; order: -1; }
 .portrait-upload-label:hover .portrait-upload-overlay,
 .portrait-upload-label:focus-within .portrait-upload-overlay,
 .portrait-upload.busy .portrait-upload-overlay { opacity: 1; }
@@ -21,7 +32,6 @@
   border-radius: 50%; border: 1px solid var(--gilt); background: var(--card); color: var(--ink); font-size: 1rem; line-height: 1;
   opacity: 0; transition: opacity .2s; box-shadow: var(--shadow);
 }
-.portrait-upload.compact .portrait-remove { top: -4px; right: -4px; width: 20px; height: 20px; font-size: .85rem; }
 .portrait-upload:is(:hover, :focus-within) .portrait-remove { opacity: 1; }
 @media (hover: none) { .portrait-remove { opacity: 1; } }
 

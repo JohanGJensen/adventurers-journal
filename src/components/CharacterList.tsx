@@ -198,13 +198,15 @@ function Hero({ c, v, campaigns, onSaved, onAssign, onRemove }: { c: CharacterSu
   const hurt = v ? v.hp < v.max : false;
   return (
     <div className="k-hero" data-class={c.classKey ?? undefined}>
-      <span className="k-frame">
-        <span className="k-canvas">
-          <PortraitUpload characterId={c.id} name={c.name} hasPortrait={!!c.portrait} onSaved={onSaved}>
-            {c.portrait ? <img src={c.portrait} alt={`Portrait of ${c.name}`} /> : <span className="k-canvas-ini" aria-hidden="true">{initials(c.name)}</span>}
-          </PortraitUpload>
-          <CandleLight />
-        </span>
+      <span className="k-frame-wrap">
+        {/* The frame opens the hero, like the name; keyboard and screen readers use the name link. */}
+        <a className="k-frame" {...linkTo(`/c/${c.id}`)} tabIndex={-1} aria-hidden="true">
+          <span className="k-canvas">
+            {c.portrait ? <img src={c.portrait} alt="" /> : <span className="k-canvas-ini">{initials(c.name)}</span>}
+            <CandleLight />
+          </span>
+        </a>
+        <PortraitUpload characterId={c.id} name={c.name} hasPortrait={!!c.portrait} onSaved={onSaved} variant="badge" />
       </span>
       <span className="k-hero-pennant" aria-hidden="true">
         <ClassEmblem classKey={c.classKey} className="emblem" />

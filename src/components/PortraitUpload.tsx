@@ -1,4 +1,5 @@
-// Wraps a portrait so it can be replaced from an image file (or removed). Saves through PATCH /characters/:id.
+// Lets a portrait be replaced from an image file (or removed). Saves through PATCH /characters/:id.
+// 'overlay' wraps the portrait itself; 'badge' is a small quill button, so the portrait can do something else (open the hero).
 import { useState, type ReactNode } from 'react';
 import { api } from '../lib/client';
 import { toast } from '../lib/toast';
@@ -18,17 +19,16 @@ export function PortraitUpload({
   name,
   hasPortrait,
   onSaved,
-  compact = false,
+  variant = 'overlay',
   children,
 }: {
   characterId: number;
   name: string;
   hasPortrait: boolean;
   onSaved: (dto: CharacterDto) => void;
-  /** a small portrait (list cards): icon-only overlay */
-  compact?: boolean;
-  /** the portrait image or initials */
-  children: ReactNode;
+  variant?: 'overlay' | 'badge';
+  /** the portrait image or initials; not used by the badge */
+  children?: ReactNode;
 }) {
   const [busy, setBusy] = useState(false);
   const picker = usePortraitPicker();
@@ -57,14 +57,21 @@ export function PortraitUpload({
   };
 
   const label = hasPortrait ? `Change ${name}’s portrait` : `Add a portrait for ${name}`;
+  const badge = variant === 'badge';
   return (
-    <div className={`portrait-upload ${compact ? 'compact' : ''} ${busy ? 'busy' : ''}`}>
-      <label className="portrait-upload-label" title={label}>
-        {children}
-        <span className="portrait-upload-overlay" aria-hidden="true">
+    <div className={`portrait-upload ${badge ? 'badge' : ''} ${busy ? 'busy' : ''}`}>
+      <label className={badge ? 'portrait-upload-badge' : 'portrait-upload-label'} title={label}>
+        {badge ? (
           <Quill />
-          {!compact && <span>{busy ? 'Inking…' : hasPortrait ? 'Change portrait' : 'Add portrait'}</span>}
-        </span>
+        ) : (
+          <>
+            {children}
+            <span className="portrait-upload-overlay" aria-hidden="true">
+              <Quill />
+              <span>{busy ? 'Inking…' : hasPortrait ? 'Change portrait' : 'Add portrait'}</span>
+            </span>
+          </>
+        )}
         <input
           type="file"
           accept="image/*"
