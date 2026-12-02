@@ -1,7 +1,7 @@
 /* Toasts */
 .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; width: min(420px, calc(100vw - 32px)); }
 .toast {
-  text-align: left; padding: 10px 14px; border-radius: 3px; border: 1px solid var(--line);
+  text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--card); box-shadow: var(--shadow);
 }
 .toast.error { border-color: var(--cap); color: var(--cap); }

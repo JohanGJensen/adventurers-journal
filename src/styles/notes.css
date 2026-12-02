@@ -25,7 +25,7 @@
 .kind-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
 .kind-tab {
   display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px; font-size: .88rem; color: var(--ink);
-  background: transparent; border: 1px solid var(--line); border-radius: 3px;
+  background: transparent; border: 1px solid var(--line); border-radius: 8px;
 }
 .kind-tab:hover { border-color: var(--kind, var(--accent)); }
 .kind-tab.on { background: var(--accent-soft); border-color: var(--accent); color: var(--heading); font-weight: 600; }
@@ -45,14 +45,14 @@
 .note-group-head .caret { width: .8em; color: var(--muted); font-size: .8rem; }
 .note-group-head .count { margin-left: auto; color: var(--muted); font: .78rem/1 inherit; font-family: inherit; }
 .note-list { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 2px; }
-.note-row { width: 100%; text-align: left; display: grid; gap: 2px; padding: 7px 10px; border-radius: 3px; border: 1px solid transparent; border-left: 3px solid transparent; background: transparent; color: inherit; }
+.note-row { width: 100%; text-align: left; display: grid; gap: 2px; padding: 7px 10px; border-radius: 8px; border: 1px solid transparent; border-left: 3px solid transparent; background: transparent; color: inherit; }
 .note-row:hover { border-color: var(--line); border-left-color: var(--kind); }
 .note-row.on { border-color: var(--accent); border-left-color: var(--kind); background: var(--accent-soft); }
 /* Thumbnail in its own column, the text beside it. */
 .note-row { grid-template-columns: 40px minmax(0, 1fr); column-gap: 10px; }
 .note-row > * { grid-column: 2; }
 .note-row > .note-thumb { grid-column: 1; grid-row: 1 / span 3; align-self: start; width: 40px; height: 40px; margin-top: 2px; }
-.note-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 3px; box-shadow: 0 0 0 1px var(--gilt); }
+.note-thumb img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px var(--gilt); }
 .note-thumb.is-portrait img { border-radius: 50%; }
 /* A stand-in is a bare watercolour circle: we draw its frame, gilt then the kind's colour. */
 .note-thumb.is-fallback img { border-radius: 50%; box-shadow: 0 0 0 1px var(--gilt), 0 0 0 2px var(--kind, var(--gilt)); }
@@ -105,7 +105,7 @@ button.linkish { font: inherit; padding: 0; background: none; border: 0; color: 
 .note-edit textarea { width: 100%; resize: vertical; white-space: pre-wrap; font-size: 1.04rem !important; line-height: 1.6; padding: 10px 12px !important; }
 .link-suggest {
   position: absolute; left: 8px; right: 8px; bottom: 100%; margin: 0 0 4px; padding: 4px; list-style: none; z-index: 5;
-  background: var(--card); border: 1px solid var(--accent); border-radius: 3px; box-shadow: var(--shadow); max-height: 260px; overflow: auto;
+  background: var(--card); border: 1px solid var(--accent); border-radius: 8px; box-shadow: var(--shadow); max-height: 260px; overflow: auto;
 }
 .link-suggest button { width: 100%; display: flex; gap: 6px; align-items: center; text-align: left; padding: 4px 8px; border: 0; background: transparent; color: inherit; border-radius: 2px; }
 .link-suggest button.on, .link-suggest button:hover { background: var(--accent-soft); }
@@ -115,7 +115,7 @@ button.linkish { font: inherit; padding: 0; background: none; border: 0; color: 
 .row-form .spacer { flex: 1; }
 .link-preview {
   position: fixed; z-index: 50; width: 320px; max-width: calc(100vw - 32px); display: grid; gap: 4px; padding: 10px 12px; pointer-events: none;
-  background: var(--card); border: 1px solid var(--line); border-top: 3px solid var(--kind); border-radius: 3px; box-shadow: var(--shadow);
+  background: var(--card); border: 1px solid var(--line); border-radius: 10px; box-shadow: inset 0 2px 0 var(--kind), var(--shadow);
 }
 .link-preview strong { font-family: Cinzel, Georgia, serif; }
 .link-preview small { color: var(--muted); }

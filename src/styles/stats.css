@@ -29,7 +29,7 @@
 
 /* Rows: skills and actions. */
 .k-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-.k-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 8px; border: 0; border-radius: 3px; background: none; text-align: left; color: var(--ink); font: 400 17px 'EB Garamond', serif; }
+.k-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 8px; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--ink); font: 400 17px 'EB Garamond', serif; }
 .k-row:hover { background: var(--accent-soft); }
 .k-row:focus-visible { outline: 2px solid var(--gilt); outline-offset: -2px; }
 .k-row-name { flex: 1; min-width: 0; }

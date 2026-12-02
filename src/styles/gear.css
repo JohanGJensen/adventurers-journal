@@ -15,15 +15,15 @@
 .k-item-name { flex: 1 1 200px; min-width: 0; display: flex; flex-direction: column; }
 .k-item-name .link { align-self: flex-start; font: 500 17px 'EB Garamond', serif; text-align: left; }
 .k-item-name small { font: italic 14px 'EB Garamond', serif; color: var(--muted); }
-.k-item-input { min-height: 32px; padding: 0 8px; border: 1px solid var(--gilt); border-radius: 3px; background: var(--bg); color: var(--ink); font: 17px 'EB Garamond', serif; }
+.k-item-input { min-height: 32px; padding: 0 8px; border: 1px solid var(--gilt); border-radius: 8px; background: var(--bg); color: var(--ink); font: 17px 'EB Garamond', serif; }
 .k-qty { display: inline-flex; align-items: center; gap: 6px; }
 .k-qty-n { min-width: 26px; text-align: center; font: 600 16px Cinzel, serif; font-variant-numeric: tabular-nums; }
-.k-step { width: 30px; height: 30px; padding: 0; border-radius: 3px; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: 600 16px 'EB Garamond', serif; }
+.k-step { width: 30px; height: 30px; padding: 0; border-radius: 50%; border: 1px solid var(--line); background: var(--bg-2); color: var(--ink); font: 600 16px 'EB Garamond', serif; }
 .k-step:hover:not(:disabled) { border-color: var(--gilt); }
 .k-step:disabled { opacity: .4; }
 .k-item-acts { display: inline-flex; align-items: center; gap: 4px; }
 .k-add-item { display: flex; gap: 8px; margin-top: 12px; }
-.k-add-item input { flex: 1; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg); color: var(--ink); font: 16px 'EB Garamond', serif; }
+.k-add-item input { flex: 1; min-height: 36px; padding: 0 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--ink); font: 16px 'EB Garamond', serif; }
 
 /* The purse: five metal discs, each with its count stamped in. */
 .k-purse { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; justify-items: center; }

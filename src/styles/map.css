@@ -1,6 +1,6 @@
 /* ---------- Tool kit ---------- */
 .tool summary { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
-.tool-ability { margin-left: auto; font-size: .8rem; font-variant-numeric: tabular-nums; padding: 1px 8px; border-radius: 3px; background: var(--accent-soft); color: var(--accent); }
+.tool-ability { margin-left: auto; font-size: .8rem; font-variant-numeric: tabular-nums; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .tool-uses { margin: .4rem 0; }
 .tool-uses .row { align-items: baseline; cursor: default; }
 .tool-uses .row-name { font-size: .92rem; }
@@ -105,16 +105,16 @@
 .map-section { display: grid; gap: 10px; border-top: 1px solid var(--line); padding-top: 10px; }
 .map-section h3 { margin: 0; display: flex; align-items: baseline; gap: 8px; }
 .map-section h3::before { display: none; }
-.hex-state { font-family: 'EB Garamond', serif; font-size: .75rem; padding: 0 7px; border-radius: 3px; border: 1px dashed var(--muted); color: var(--muted); }
+.hex-state { font-family: 'EB Garamond', serif; font-size: .75rem; padding: 0 7px; border-radius: 999px; border: 1px dashed var(--muted); color: var(--muted); }
 .hex-state.charted { border-style: solid; border-color: var(--accent); color: var(--accent); }
 .map-field { display: grid; gap: 4px; font-size: .85rem; color: var(--muted); }
-.map-field input, .map-field select { padding: 6px 10px; border-radius: 3px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: .95rem; }
-.map-chart { display: grid; gap: 8px; padding: 10px; border-radius: 3px; background: var(--bg-2); border: 1px solid var(--line); }
+.map-field input, .map-field select { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--ink); font: inherit; font-size: .95rem; }
+.map-chart { display: grid; gap: 8px; padding: 10px; border-radius: 8px; background: var(--bg-2); border: 1px solid var(--line); }
 .map-chart p { margin: 0; font-size: .9rem; }
 .terrain-picker { display: grid; grid-template-columns: repeat(auto-fill, minmax(70px, 1fr)); gap: 4px; }
 .path-picker { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px; }
 .path-picker svg { width: 60px; height: 20px; }
-.terrain-btn { display: grid; justify-items: center; gap: 2px; padding: 4px 2px 3px; border-radius: 3px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .78rem; }
+.terrain-btn { display: grid; justify-items: center; gap: 2px; padding: 4px 2px 3px; border-radius: 8px; border: 1px solid var(--line); background: transparent; color: var(--ink); font: inherit; font-size: .78rem; }
 .terrain-picker svg { width: 28px; height: 28px; }
 .terrain-btn .glyph { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .terrain-btn:hover { background: var(--bg-2); }

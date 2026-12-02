@@ -25,3 +25,6 @@ a { color: var(--accent); }
 /* Pages fill the window beside the sidebar; only long prose keeps a reading width (lore, level-up, the note reader). */
 .sheet { padding: 24px clamp(16px, 2.5vw, 40px) 96px; }
 
+
+/* Scrollbars: a thin gilt thumb on no track. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gilt) 45%, transparent) transparent; }
