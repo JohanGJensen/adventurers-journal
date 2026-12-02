@@ -3,12 +3,12 @@
 html, body { overscroll-behavior: none; }
 body {
   margin: 0;
-  /* torchlight from the upper corners, a darker vault toward the floor, then the wall */
+  /* the hall: a warm glow from above (two sources and a softer one between), darkening towards the floor */
   background:
-    radial-gradient(900px 520px at 8% -6%, var(--torch), transparent 70%),
-    radial-gradient(900px 520px at 92% -6%, var(--torch), transparent 70%),
-    linear-gradient(transparent 30%, var(--vault)),
-    var(--stone-tex) 0 0 / 384px 384px repeat;
+    radial-gradient(900px 520px at 14% -8%, var(--torch), transparent 70%),
+    radial-gradient(900px 520px at 88% -10%, var(--torch), transparent 72%),
+    radial-gradient(140% 100% at 50% 0%, transparent 55%, var(--vault)),
+    linear-gradient(180deg, var(--bg) 40%, var(--bg-deep));
   background-attachment: fixed;
   color: var(--ink);
   font: 16.5px/1.5 'EB Garamond', Georgia, 'Times New Roman', serif;
@@ -25,3 +25,6 @@ a { color: var(--accent); }
 /* Pages fill the window beside the sidebar; only long prose keeps a reading width (lore, level-up, the note reader). */
 .sheet { padding: 24px clamp(16px, 2.5vw, 40px) 96px; }
 
+
+/* Scrollbars: a thin gilt thumb on no track. */
+* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gilt) 45%, transparent) transparent; }

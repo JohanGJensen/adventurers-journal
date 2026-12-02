@@ -16,7 +16,7 @@ const parseDamage = (s: string | undefined) => {
   return m ? { count: Number(m[1]), sides: Number(m[2]), type: m[3] } : null;
 };
 
-/** The Stats tab: ability coins with their check and save, skills and senses, actions, and today's spells. */
+/** The Stats tab: ability tiles with their check and save, skills and senses, actions, and today's spells. */
 export function StatsTab({ c, play, inventory, characterId }: { c: Character; play: PlayApi; inventory: InventoryApi; characterId: number }) {
   const { roll } = useDice();
   const r = (label: string, mod: number) => (e: MouseEvent) => roll(label, 20, 1, mod, modeFromEvent(e));
@@ -25,7 +25,7 @@ export function StatsTab({ c, play, inventory, characterId }: { c: Character; pl
   return (
     <div className="k-stats">
       <Parchment as="section" gilt corners="top" className="k-card k-abilities" aria-labelledby="k-abilities-h">
-        <h2 id="k-abilities-h" className="k-h2">Abilities <span className="k-h2-hint">click a coin to roll its check · Shift advantage, Alt disadvantage</span></h2>
+        <h2 id="k-abilities-h" className="k-h2">Abilities <span className="k-h2-hint">click an ability to roll its check · Shift advantage, Alt disadvantage</span></h2>
         <div className="k-coins">
           {c.abilities.map((a) => {
             const name = ABILITY_NAMES[a.key];

@@ -32,7 +32,7 @@
 .summary-head .portrait-initials .emblem { width: 28px; height: 28px; }
 .summary-scores, .review-scores { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; text-align: center; }
 .summary-scores > div, .review-scores > div {
-  display: grid; padding: 4px 2px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg-2);
+  display: grid; padding: 4px 2px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2);
 }
 .summary-scores strong, .review-scores strong { font-size: 1.1rem; line-height: 1.1; }
 .summary-scores span, .review-scores span { font-size: .75rem; color: var(--muted); }
@@ -42,7 +42,7 @@
 
 .create-foot {
   position: sticky; bottom: 0; z-index: 2; display: flex; justify-content: flex-end; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: 10px 14px; border: 1px solid var(--line); border-radius: 3px; background: var(--card); box-shadow: var(--shadow);
+  padding: 10px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--card); box-shadow: var(--shadow);
 }
 .create-foot .hint { margin: 0 auto 0 0; }
 
@@ -50,7 +50,7 @@
 .pick-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 180px), 1fr)); gap: 10px; }
 .pick-card {
   display: grid; gap: 2px; justify-items: start; align-content: start; text-align: left; padding: 14px 14px 12px;
-  border-top: 4px solid var(--accent); color: var(--ink);
+  color: var(--ink);
 }
 .pick-card strong { font-family: 'IM Fell English SC', Cinzel, serif; font-weight: 400; font-size: 1.15rem; color: var(--heading); }
 .pick-card[data-class] strong { color: var(--accent); }
@@ -63,10 +63,10 @@
 .pick-race.large img { width: 132px; height: 132px; border-width: 3px; box-shadow: 0 0 0 2px var(--gilt), 0 4px 12px rgb(0 0 0 / 30%); }
 .pick-tag { margin-top: 6px; font-size: .72rem; padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
 .pick-traits { margin-top: 4px; font-size: .8rem; color: var(--muted); }
-.pick-card.sel { box-shadow: 0 0 0 2px var(--accent), var(--shadow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px repeat, var(--card); }
+.pick-card.sel { box-shadow: 0 0 0 2px var(--accent), var(--shadow); background: linear-gradient(var(--accent-soft), var(--accent-soft)), var(--surface); }
 .pick-card.sel::before { opacity: .9; border-color: var(--glow); }
 .pick-card:not(.rune-card):hover { border-color: var(--accent-2); }
-.pick-custom { border-top-style: dashed; border-top-color: var(--gilt); }
+.pick-custom { border-style: dashed; border-color: var(--gilt); }
 .pick-detail { display: grid; gap: 6px; }
 .pick-detail h2 .inline-emblem { vertical-align: -.12em; }
 
@@ -86,7 +86,7 @@
 .field { display: grid; gap: 4px; }
 .field > span { font-size: .85rem; color: var(--muted); }
 .field input, .field select {
-  padding: 6px 10px; border-radius: 3px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit;
+  padding: 6px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit;
 }
 .field input:focus, .field select:focus { outline: 1px solid var(--gilt); border-color: var(--gilt); }
 .field.inline { grid-auto-flow: column; align-items: center; justify-content: start; }
@@ -96,10 +96,10 @@
 .score-table { display: grid; gap: 6px; margin: 10px 0 4px; }
 .score-row {
   display: grid; grid-template-columns: minmax(0, 1fr) auto 3ch 5.5rem; gap: 10px; align-items: center;
-  padding: 6px 10px; border: 1px solid var(--line); border-radius: 3px; background: var(--bg-2);
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2);
 }
 .score-name small { margin-left: 4px; }
-.score-row select { padding: 4px 8px; border-radius: 3px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
+.score-row select { padding: 4px 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); font: inherit; }
 .stepper { display: inline-flex; align-items: center; gap: 6px; }
 .stepper-val { min-width: 2ch; text-align: center; font-weight: 600; }
 .score-plus { color: var(--accent); font-weight: 600; text-align: right; }

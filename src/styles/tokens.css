@@ -1,32 +1,40 @@
 @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IM+Fell+English+SC&display=swap');
 
-/* ---------- Castle base ----------
-   The page is a stone hall (stone-*.png from scripts/gen-textures.ts); cards are parchment sheets hung on it.
-   Class flavour comes from the --class-* tokens below (set per [data-class]); everything else reads --accent*. */
+/* ---------- The Candlelit Hall ----------
+   Smooth, solid surfaces lit from above in a warm hall: limestone by day, a dark hall with a soft glow by night. No textures.
+   Gold (--gilt) carries the structure (labels, rules, the gilt frame in frame.css); the class colour (--accent*, from the
+   --class-* tokens set per [data-class]) marks what is the character's own; --hp is only for hit points and harm. */
 :root {
-  /* The day theme hangs its light parchment on the dark wall too (the night stone, torchlight and vault). */
-  --stone-tex: url(/textures/stone-dark.png);
-  --card-tex: url(/textures/parchment-light.png);
-  --card-wash: rgb(248 244 234 / 55%);
-  --rule: url(/textures/rule.svg);
-  --torch: rgb(255 170 80 / 26%);
-  --vault: rgb(0 0 0 / 50%);
-  --bg: #f9f6ee;
-  --bg-2: rgb(130 90 35 / 9%);
-  --card: #f3eee1;
-  --ink: #2e2214;
-  --muted: #6d5434;
-  --line: rgb(112 78 36 / 30%);
-  --gilt: #a47a2c;
+  --bg: #e3dbcb;            /* the hall */
+  --bg-deep: #d3c8b3;       /* the hall, towards the floor */
+  --bg-2: rgb(140 102 28 / 8%);   /* a faint tint for hover rows and wells */
+  --card: #fffcf5;          /* a panel's top */
+  --card-2: #f7f1e5;        /* a panel's foot */
+  --sunk: #efe7d8;          /* wells and inputs set into a panel */
+  --ink: #2a241c;
+  --muted: #76695a;
+  --faint: #a3967f;
+  --line: rgb(140 102 28 / 32%);
+  --line-soft: rgb(140 102 28 / 16%);
+  --gilt: #8c661c;
   --iron: #3b3833;
-  --on-stone: #efe3c4;
-  --on-stone-muted: #cdbf9f;
   --cap: #a8322a;
   --crit: #e8b53a;
   --crit-hot: #fff3c4;
   --fumble: #c4352b;
-  --shadow: 0 1px 0 rgb(60 40 10 / 25%), 0 6px 18px rgb(30 20 5 / 28%), inset 0 0 26px rgb(120 70 20 / 16%);
-  /* neutral castle palette: gilt and oak */
+  --hp: #b8432b;
+  --hp-hi: #e0904a;
+  --temp: #3a6cb5;
+  --torch: rgb(255 224 160 / 55%);  /* the glow from above */
+  --vault: rgb(110 85 45 / 22%);    /* the darkening towards the floor */
+  --sheen: rgb(255 255 255 / 70%);  /* light catching a panel's top */
+  --scrim: rgb(52 40 26 / 38%);
+  --shadow: 0 1px 1px rgb(80 60 30 / 10%), 0 10px 24px rgb(80 60 30 / 14%);
+  --shadow-up: 0 2px 2px rgb(80 60 30 / 12%), 0 30px 60px rgb(60 40 20 / 30%);
+  --rule: url(/textures/rule.svg);
+  /* a panel: light catching the top half, over a gentle fall from --card to --card-2 */
+  --surface: linear-gradient(180deg, var(--sheen), transparent 55%), linear-gradient(180deg, var(--card), var(--card-2));
+  /* neutral palette (no class): gold and oak */
   --class-accent: #6e4a12;
   --class-accent-2: #8c6420;
   --class-soft: rgb(164 122 44 / 16%);
@@ -34,7 +42,7 @@
   color-scheme: light;
 }
 :root, [data-class] {
-  --heading: var(--class-accent);
+  --heading: var(--ink);
   --accent: var(--class-accent);
   --accent-2: var(--class-accent-2);
   --accent-soft: var(--class-soft);
@@ -42,28 +50,35 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  /* Night in the hall: dark stone, torchlight, umber vellum. */
+  /* Night in the hall: near-black warm stone, gold that glows. */
   :root {
-    --stone-tex: url(/textures/stone-dark.png);
-    --card-tex: url(/textures/parchment-dark.png);
-    --card-wash: rgb(51 38 26 / 25%);
-    --rule: url(/textures/rule-dark.svg);
-    --torch: rgb(255 150 60 / 20%);
-    --vault: rgb(0 0 0 / 55%);
-    --bg: #2a2016;
-    --bg-2: rgb(255 215 160 / 6%);
-    --card: #33261a;
-    --ink: #f0e0bd;
-    --muted: #c0a780;
-    --line: rgb(236 210 160 / 18%);
+    --bg: #14100c;
+    --bg-deep: #0a0806;
+    --bg-2: rgb(255 215 160 / 5%);
+    --card: #231c15;
+    --card-2: #1a1510;
+    --sunk: #100d0a;
+    --ink: #f0e4c8;
+    --muted: #ab9c7f;
+    --faint: #6f6450;
+    --line: rgb(224 180 86 / 26%);
+    --line-soft: rgb(224 180 86 / 12%);
     --gilt: #e0b456;
     --iron: #8a847a;
-    --on-stone: #efe3c4;
-    --on-stone-muted: #cdbf9f;
     --cap: #e0675c;
     --crit: #f2c14e;
     --fumble: #ef5a4f;
-    --shadow: 0 1px 0 rgb(0 0 0 / 50%), 0 8px 24px rgb(0 0 0 / 55%), inset 0 0 30px rgb(0 0 0 / 40%);
+    --hp: #d9533a;
+    --hp-hi: #f2a25a;
+    --temp: #8fb0e8;
+    --torch: rgb(255 170 80 / 20%);
+    --vault: rgb(0 0 0 / 55%);
+    --sheen: rgb(255 230 180 / 5%);
+    --scrim: rgb(0 0 0 / 55%);
+    --shadow: 0 1px 1px rgb(0 0 0 / 45%), 0 12px 28px rgb(0 0 0 / 40%);
+    --shadow-up: 0 2px 2px rgb(0 0 0 / 50%), 0 36px 70px rgb(0 0 0 / 70%);
+    --rule: url(/textures/rule-dark.svg);
+    --surface: linear-gradient(180deg, var(--sheen), transparent 55%), linear-gradient(180deg, var(--card), var(--card-2));
     --class-accent: #e0b456;
     --class-accent-2: #f0cc78;
     --class-soft: rgb(224 180 86 / 14%);
@@ -105,7 +120,7 @@
    Screen ranges, used as literal widths in @media (no custom media without PostCSS):
      phone < 600px · tablet 600–1000px · laptop 1000–1440px (the default Electron window) · wide > 1440px */
 :root {
-  --gilt-hi: #e0b456;
+  --gilt-hi: #c9a24e;
   --gilt-lo: #6e4a12;
   --wax: #a8322a;
   --wax-blue: #24508f;
@@ -119,7 +134,7 @@
 }
 @media (prefers-color-scheme: dark) {
   :root {
-    --gilt-hi: #f2c96a;
+    --gilt-hi: #f6d68a;
     --gilt-lo: #8a6418;
     --wax: #c2443a;
     --wax-blue: #3f6fb5;

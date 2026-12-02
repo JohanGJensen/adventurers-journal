@@ -40,7 +40,7 @@
 @media (max-width: 420px) { .dialog.tome.portrait-cropper { padding: 24px 20px 20px; } }
 .portrait-crop {
   position: relative; overflow: hidden; flex: none; touch-action: none; cursor: grab; user-select: none;
-  border-radius: 3px; background: var(--bg-2); outline-offset: 3px;
+  border-radius: 8px; background: var(--bg-2); outline-offset: 3px;
 }
 .portrait-crop:active { cursor: grabbing; }
 .portrait-crop:focus-visible { outline: 2px solid var(--gilt); }

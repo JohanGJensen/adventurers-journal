@@ -11,14 +11,13 @@
 
 .notes-dash { display: grid; gap: 22px; }
 .notes-dash h2 { font: 400 1.25rem 'IM Fell English SC', Cinzel, Georgia, serif; letter-spacing: .03em; color: var(--heading); margin: 0 0 8px; }
-.dash-quests { padding: 12px 16px; border-left: 3px solid var(--kind); background: var(--accent-soft); border-radius: 2px; }
+.dash-quests { padding: 14px 18px; border: 1px solid color-mix(in srgb, var(--kind) 35%, var(--line)); border-radius: 12px; background: radial-gradient(120% 140% at 0 0, color-mix(in srgb, var(--kind) 14%, transparent), transparent 60%), var(--sunk); box-shadow: inset 0 1px 0 var(--sheen), 0 0 18px color-mix(in srgb, var(--kind) 10%, transparent); }
 .dash-quests ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .dash-quests li { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; font-size: 1.08rem; }
 .dash-facts { color: var(--muted); font-size: .9rem; }
 .dash-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 10px; }
-.dash-card { border: 1px solid var(--line); border-top: 3px solid var(--kind); border-radius: 3px; padding: 8px 10px 10px; background: rgb(255 255 255 / 22%); min-width: 0; }
-@media (prefers-color-scheme: dark) { .dash-card { background: rgb(0 0 0 / 14%); } }
-.dash-card.empty { border-top-color: var(--line); }
+.dash-card { border: 1px solid var(--line-soft); border-radius: 10px; padding: 10px 12px 12px; background: linear-gradient(180deg, color-mix(in srgb, var(--kind) 8%, var(--card)), var(--sunk)); box-shadow: inset 0 2px 0 color-mix(in srgb, var(--kind) 80%, transparent); min-width: 0; }
+.dash-card.empty { box-shadow: none; background: var(--sunk); }
 .dash-card.empty .dash-card-title { color: var(--muted); }
 .dash-card header { display: flex; align-items: center; gap: 4px; margin-bottom: 6px; }
 .dash-card-title {
@@ -59,7 +58,7 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
   border: 3px solid var(--card); border-radius: 50%;
   box-shadow: 0 0 0 2px var(--gilt), 0 0 0 4px var(--kind), 0 4px 12px rgb(0 0 0 / 30%);
 }
-.note-image.is-picture img { max-width: min(260px, 40vw); max-height: 220px; border-radius: 3px; border: 1px solid var(--line); box-shadow: 0 0 0 3px var(--card), 0 0 0 4px var(--gilt), 0 4px 12px rgb(0 0 0 / 25%); }
+.note-image.is-picture img { max-width: min(260px, 40vw); max-height: 220px; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 0 0 3px var(--card), 0 0 0 4px var(--gilt), 0 4px 12px rgb(0 0 0 / 25%); }
 @media (max-width: 560px) {
   .note-read.has-image { grid-template-columns: 1fr; }
   .note-read.has-image > .note-image { grid-column: 1; grid-row: auto !important; justify-self: center; }
@@ -67,6 +66,6 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
 .note-image-edit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .note-image-edit img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); }
 .note-image-edit img.is-portrait { border-radius: 50%; }
-.note-image-edit img.is-picture { border-radius: 3px; }
+.note-image-edit img.is-picture { border-radius: 8px; }
 .note-image-edit label.btn { cursor: pointer; }
 .note-image-edit label.btn.busy { opacity: .6; cursor: progress; }

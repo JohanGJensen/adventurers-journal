@@ -1,7 +1,7 @@
 /* Toasts */
 .toasts { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 60; display: grid; gap: 8px; width: min(420px, calc(100vw - 32px)); }
 .toast {
-  text-align: left; padding: 10px 14px; border-radius: 3px; border: 1px solid var(--line);
+  text-align: left; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--line);
   background: var(--card); box-shadow: var(--shadow);
 }
 .toast.error { border-color: var(--cap); color: var(--cap); }
@@ -15,7 +15,7 @@
 /* Toasts are small parchment slips, sealed with a dot of wax in their kind's colour. */
 .toast.k-slip {
   display: flex; align-items: center; gap: 10px; color: var(--ink); font: 500 16px 'EB Garamond', serif; cursor: pointer;
-  background: linear-gradient(var(--card-wash), var(--card-wash)), var(--card-tex) 0 0 / 512px 512px, var(--card);
+  background: var(--surface);
   border-color: color-mix(in srgb, var(--gilt) 60%, transparent); animation: k-slip-in .35s var(--ease-spring) both;
 }
 .k-slip-wax { width: 16px; height: 16px; flex: none; border-radius: 50%; background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent) 70%, white), var(--accent) 60%, color-mix(in srgb, var(--accent) 60%, black)); box-shadow: inset 0 -1px 2px rgb(0 0 0 / 35%); }

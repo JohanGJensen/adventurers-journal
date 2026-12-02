@@ -1,22 +1,16 @@
 /* ---------- The remaining pages, and the theme switch ---------- */
 
-/* Lore: each section's story opens with an illuminated initial; the glance panel wears the class colour. */
+/* Lore: each section's story opens with a gold capital; the glance panel is washed in the class colour. */
 .lore-section .prose > p:first-child::first-letter {
-  float: left; margin: 4px 8px 0 0; padding: 5px 7px 1px;
-  font: 400 3.2em/.9 'IM Fell English SC', serif; color: var(--gilt-hi); text-shadow: 0 1px 0 var(--brass-ink);
-  background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 85%, white), color-mix(in srgb, var(--accent) 70%, black));
-  border: 2px solid var(--gilt); border-radius: 3px; box-shadow: inset 0 0 8px rgb(0 0 0 / 40%);
+  float: left; margin: 6px 10px 0 0; font: 400 3.4em/.8 'IM Fell English SC', serif; color: var(--gilt);
+  text-shadow: 0 0 14px color-mix(in srgb, var(--gilt-hi) 40%, transparent);
 }
-@media (prefers-color-scheme: dark) {
-  .lore-section .prose > p:first-child::first-letter { background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--accent) 50%, black), color-mix(in srgb, var(--accent) 28%, black)); }
-}
-.lore-glance { border-top: 4px solid var(--accent); }
 
-/* History: each entry's mark sits in a small wax seal. */
+/* History: each entry's mark sits in a small gilt-ringed medallion. */
 .log-icon {
   display: inline-grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; font-size: 13px; line-height: 1;
   background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--accent) 30%, var(--card)), color-mix(in srgb, var(--accent) 18%, var(--card)));
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gilt) 60%, transparent), inset 0 -1px 2px rgb(0 0 0 / 20%);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--gilt) 60%, transparent), inset 0 1px 0 var(--sheen);
 }
 
 /* The theme switch: a sun, a moon and a half-and-half disc. */
