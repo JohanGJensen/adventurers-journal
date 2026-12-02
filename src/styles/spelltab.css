@@ -94,6 +94,10 @@
 .k-detail-facts dt { min-width: 100px; font: 400 13px 'IM Fell English SC', serif; letter-spacing: .05em; color: var(--muted); align-self: center; }
 .k-detail-facts dd { margin: 0; font: 16px 'EB Garamond', serif; }
 .k-detail-cast { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The spell's text, under the cast buttons; long spells scroll inside the card so the buttons stay in reach. */
+.k-detail-text { margin-top: 14px; padding-top: 12px; border-top: 1px solid color-mix(in srgb, var(--gilt) 45%, transparent); max-height: min(52vh, 460px); overflow-y: auto; font: 16px/1.45 'EB Garamond', serif; }
+.k-detail-text p { margin: 0 0 .6em; }
+.k-detail-text p:last-child { margin-bottom: 0; }
 
 /* The cast: over the table, with the page edges glowing in the spell's colour. */
 .k-cast { position: absolute; inset: 0; z-index: 80; pointer-events: none; }

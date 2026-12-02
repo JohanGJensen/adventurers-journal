@@ -92,7 +92,7 @@ export function SpellsTab({ c, play, characterId, onOpen, onBrowse }: { c: Chara
         </div>
       </Parchment>
 
-      {view === 'deck' ? <SpellDeck book={book} play={play} spells={shown} onOpen={onOpen} /> : <SpellListView c={c} book={book} play={play} spells={shown} onOpen={onOpen} onBrowse={onBrowse} />}
+      {view === 'deck' ? <SpellDeck book={book} play={play} spells={shown} /> : <SpellListView c={c} book={book} play={play} spells={shown} onOpen={onOpen} onBrowse={onBrowse} />}
     </div>
   );
 }
