@@ -16,6 +16,9 @@
 .k-coins { --coin: 116px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(132px, 30%), 1fr)); gap: 18px 10px; padding: 4px 0 2px; }
 @media (min-width: 1440px) { .k-coins { --coin: 128px; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 .k-ability { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.k-base { margin-top: -6px; font: 600 10px Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: center; }
+.k-base b { font-size: 12px; letter-spacing: 0; color: var(--ink); }
+.k-base small { font: italic 13px 'EB Garamond', serif; letter-spacing: 0; text-transform: none; }
 .k-rolls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .k-rolls button {
   display: inline-flex; align-items: baseline; gap: 5px; min-height: 34px; padding: 0 11px; border-radius: 999px;
