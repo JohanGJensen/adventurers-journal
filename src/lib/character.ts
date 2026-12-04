@@ -27,7 +27,12 @@ type Choice = { type: string; [k: string]: any };
 export interface AbilityScore {
   key: Ability;
   score: number;
+  /** the score as rolled or bought, before any bonus */
   base: number;
+  /** added by the background (or species) at creation */
+  fromBackground: number;
+  /** added since: ability score increases, epic boons, homebrew buffs */
+  fromLevels: number;
   mod: number;
   saveProf: boolean;
   save: number;
@@ -211,7 +216,9 @@ export function buildCharacter(
     const mod = modifier(score);
     mods[key] = mod;
     const saveProf = rules.saves.includes(key) || hbSaves.has(key);
-    return { key, score, base: attrs.baseValues[i], mod, saveProf, save: mod + (saveProf ? profBonus : 0) };
+    const base: number = attrs.baseValues[i];
+    const fromBackground = exportScores[key] - base;
+    return { key, score, base, fromBackground, fromLevels: score - exportScores[key], mod, saveProf, save: mod + (saveProf ? profBonus : 0) };
   });
 
   const profSources = new Map<string, string>();

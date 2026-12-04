@@ -14,7 +14,8 @@
 /* The note as an open page: facts over a gilt rule, an illuminated initial, and what mentions it beside it. */
 .k-note-spread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
 @media (min-width: 1280px) { .k-note-spread { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; } }
-.note-read .note-body { max-width: 72ch; }
+/* The text runs the full width of the page, so a long note isn't a narrow strip beside empty parchment. */
+.note-read .note-body { max-width: none; }
 .note-read .note-facts { padding-bottom: 14px; background: var(--rule) center bottom / 100% 14px no-repeat; }
 .note-read .note-body > p:first-child::first-letter {
   float: left; margin: 6px 10px 0 0; font: 400 3.4em/.8 'IM Fell English SC', serif; color: var(--gilt);

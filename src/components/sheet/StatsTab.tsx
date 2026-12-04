@@ -29,7 +29,10 @@ export function StatsTab({ c, play, inventory, characterId }: { c: Character; pl
         <div className="k-coins">
           {c.abilities.map((a) => {
             const name = ABILITY_NAMES[a.key];
-            const bonus = a.score - a.base;
+            const parts = [
+              a.fromBackground ? `${fmt(a.fromBackground)} background` : '',
+              a.fromLevels ? `${fmt(a.fromLevels)} levels` : '',
+            ].filter(Boolean);
             return (
               <div className="k-ability" key={a.key}>
                 <Coin
@@ -39,8 +42,12 @@ export function StatsTab({ c, play, inventory, characterId }: { c: Character; pl
                   proficient={a.saveProf}
                   onClick={r(`${name} check`, a.mod)}
                   ariaLabel={`Roll a ${name} check, ${fmt(a.mod)}`}
-                  title={`${name} ${a.score} · base ${a.base}${bonus ? ` + ${bonus} background` : ''}`}
+                  title={`${name} ${a.score} · base ${a.base}${parts.length ? ` ${parts.join(' ')}` : ''}`}
                 />
+                <span className="k-base" aria-label={`Base score ${a.base}${parts.length ? `, ${parts.join(', ')}` : ''}`}>
+                  Base <b>{a.base}</b>
+                  {parts.length > 0 && <small> {parts.join(' ')}</small>}
+                </span>
                 <span className="k-rolls">
                   <button onClick={r(`${name} check`, a.mod)} aria-label={`${name} check ${fmt(a.mod)}`}>Check <b>{fmt(a.mod)}</b></button>
                   <button className={a.saveProf ? 'pr' : ''} onClick={r(`${name} save`, a.save)} aria-label={`${name} save ${fmt(a.save)}${a.saveProf ? ', proficient' : ''}`}>
