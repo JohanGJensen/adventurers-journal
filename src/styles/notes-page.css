@@ -59,7 +59,9 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
   box-shadow: 0 0 0 2px var(--gilt), 0 0 0 4px var(--kind), 0 4px 12px rgb(0 0 0 / 30%);
 }
 .note-image.is-picture img { max-width: min(260px, 40vw); max-height: 220px; border-radius: 8px; border: 1px solid var(--line); box-shadow: 0 0 0 3px var(--card), 0 0 0 4px var(--gilt), 0 4px 12px rgb(0 0 0 / 25%); }
-@media (max-width: 560px) {
+/* A narrow page (small window, or the index beside it) puts the image above the title, so long words never run under it. */
+.note-panel { container-type: inline-size; }
+@container (max-width: 520px) {
   .note-read.has-image { grid-template-columns: 1fr; }
   .note-read.has-image > .note-image { grid-column: 1; grid-row: auto !important; justify-self: center; }
 }

@@ -11,20 +11,18 @@
 .kind-tab { display: inline-flex; align-items: center; gap: 6px; }
 .kind-medal { width: 22px; height: 22px; flex: none; border-radius: 50%; box-shadow: 0 0 0 1px var(--gilt); }
 
-/* The note as an open page: facts over a gilt rule, an illuminated initial, and what mentions it beside it. */
+/* The note as an open page: facts over a gilt rule, an illuminated initial, and what mentions it underneath,
+   so the text runs the full width of the panel. */
 .k-note-spread { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; }
-@media (min-width: 1280px) { .k-note-spread { grid-template-columns: minmax(0, 1fr) 220px; align-items: start; } }
-/* The text runs the full width of the page, so a long note isn't a narrow strip beside empty parchment. */
-.note-read .note-body { max-width: none; }
 .note-read .note-facts { padding-bottom: 14px; background: var(--rule) center bottom / 100% 14px no-repeat; }
 .note-read .note-body > p:first-child::first-letter {
   float: left; margin: 6px 10px 0 0; font: 400 3.4em/.8 'IM Fell English SC', serif; color: var(--gilt);
   text-shadow: 0 0 14px color-mix(in srgb, var(--gilt-hi) 40%, transparent);
 }
+/* The first paragraph is at least as tall as its initial, so a one-line opening doesn't indent the next paragraph. */
+.note-read .note-body > p:first-child { display: flow-root; }
 .k-mentions { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
 .k-mentions h3 { margin: 0 0 8px; font: 400 16px 'IM Fell English SC', serif; letter-spacing: .05em; color: var(--muted); text-transform: none; }
-.k-mentions ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-@media (min-width: 1280px) { .k-mentions { position: sticky; top: 16px; } }
 
 /* Find & roll in the sidebar. */
 .k-side-find { width: 100%; border: 0; background: none; text-align: left; font-family: inherit; cursor: pointer; }

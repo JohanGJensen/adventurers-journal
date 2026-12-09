@@ -5,6 +5,8 @@
   float: left; margin: 6px 10px 0 0; font: 400 3.4em/.8 'IM Fell English SC', serif; color: var(--gilt);
   text-shadow: 0 0 14px color-mix(in srgb, var(--gilt-hi) 40%, transparent);
 }
+/* The first paragraph is at least as tall as its initial, so a one-line opening doesn't indent the next paragraph. */
+.lore-section .prose > p:first-child { display: flow-root; }
 
 /* History: each entry's mark sits in a small gilt-ringed medallion. */
 .log-icon {

@@ -1,9 +1,9 @@
 /* ---------- Reading ----------
-   .prose is the shared reading column (note bodies, lore chapters): larger type, generous leading, a
-   measure that stops short of eye-strain, and the lore page's diamond lists (above, with .lore-list).
+   .prose is the shared reading text (note bodies, lore chapters): larger type, generous leading, and
+   the full width of its card, plus the lore page's diamond lists (above, with .lore-list).
    .card.reading quietens the parchment behind long text so the letters, not the texture, carry contrast. */
 .card.reading { background: var(--surface); }
-.prose { font-size: 1.07rem; line-height: 1.65; max-width: 68ch; color: var(--ink); }
+.prose { font-size: 1.07rem; line-height: 1.65; color: var(--ink); }
 .prose > :first-child { margin-top: 0; }
 .prose > :last-child { margin-bottom: 0; }
 .prose p, .prose ol, .prose blockquote { margin: 0 0 .9em; }
