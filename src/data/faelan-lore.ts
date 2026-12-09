@@ -27,7 +27,7 @@ The magic is truly his own. Since it came from talking, not study, he has no ide
     {
       id: 'old-companions',
       title: 'Old companions',
-      body: `Faelan has travelled with many parties. Most partnerships ended when he forgot he was in one and wandered off. Once, sent to drive off a troll, he was found sharing stew with it and planning a dinner for the whole group. The miller did not pay.
+      body: `Faelan has travelled with many parties. Most partnerships ended when he forgot he was in one and wandered off. Once a miller sent him to drive off a troll. Faelan found that the miller had dammed the troll's stream and was starving it out, so he shared his stew with the troll instead and started planning a dinner for the whole group. The miller did not pay.
 
 Why he travels with this party is for the campaign to tell. What he wants: nothing, really. He just wanders.`,
     },
@@ -35,8 +35,7 @@ Why he travels with this party is for the campaign to tell. What he wants: nothi
       id: 'threads',
       title: 'Threads for the DM',
       body: `- Who is the fey noble, and what will they ask for the hat?
-- Is the troll still waiting for that dinner?
-- What happens when politeness stops working?`,
+- Is the troll still waiting for that dinner, and does the miller hold a grudge?`,
     },
   ],
   traits: {
@@ -44,10 +43,11 @@ Why he travels with this party is for the campaign to tell. What he wants: nothi
       'Chatty in bursts: hours of silence, then a flood of words about a beetle or a well-shaped stick.',
       'Socially awkward: warm, but misses cues and stops mid-conversation to listen to a bird.',
       'Prefers squirrels: would rather talk to one than a person, and passes on its opinions.',
-      'Sees good in everyone: even monsters can be bargained with, or offered tea.',
+      'Kind to the wild: beasts, plants and honest folk get his patience. Goblins, orcs and other cruel things do not.',
+      "Firm but gentle in a fight: does what's needed against cruel things, takes no joy in it, and patches everyone up after.",
     ],
     ideals: [
-      'Everyone can be reached: a kind word and a fair bargain will do it.',
+      'Cruelty forfeits kindness: anything that hurts for the fun of it has chosen its side.',
       "Help is just help: it needn't be seen, thanked or sparkly.",
     ],
     bonds: [
@@ -55,7 +55,7 @@ Why he travels with this party is for the campaign to tell. What he wants: nothi
       'His red hat: very dear to him, and far more trouble than he knows.',
     ],
     flaws: [
-      'Too trusting: will negotiate with things that want to eat him.',
+      "Quick to take sides: once he decides who's been wronged, he won't hear otherwise.",
       'Wanders off: mid-quest, or mid-sentence.',
       'Oblivious: has not noticed the fey closing in.',
     ],
