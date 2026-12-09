@@ -191,7 +191,7 @@ export function NoteView({ note, index, backlinks, h, onTag, onEdit }: ViewProps
           <p className="hint">Updated {parseAt(note.updatedAt).toLocaleString()}</p>
         </footer>
       </article>
-      {/* Beside the page on wide screens, under it otherwise. */}
+      {/* Under the page, so the note's text keeps the panel's full width. */}
       <aside className="k-mentions backlinks" aria-labelledby="k-mentions-h">
         <h3 id="k-mentions-h">Mentioned in</h3>
         {backlinks === null ? (
