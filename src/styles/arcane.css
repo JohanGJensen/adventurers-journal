@@ -1,0 +1,70 @@
+/* ---------- Arcane icon buttons ----------
+   The small round buttons (close, +, −, rename, steppers, zoom) are gilt medallions: a domed face lit from above,
+   a double gilt rim and an engraved ring, with a drawn glyph (kit/Glyph.tsx) in the class colour.
+   On hover or keyboard focus every clickable icon flashes once and settles into a steady halo in the class glow;
+   on a medallion the engraved ring also turns slowly. With reduced motion only the halo shows. */
+
+:is(.k-x, .k-step, .icon-btn, .close) {
+  position: relative; display: inline-grid; place-items: center; flex: none; padding: 0;
+  width: 30px; height: 30px; min-width: 0; min-height: 0; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--gilt) 65%, transparent);
+  background: radial-gradient(circle at 35% 25%, var(--card) 0, var(--card-2) 55%, var(--sunk) 100%);
+  color: var(--accent);
+  box-shadow: inset 0 1px 0 var(--sheen), inset 0 -2px 5px rgb(60 40 10 / 16%),
+    0 0 0 2px var(--card), 0 0 0 3px color-mix(in srgb, var(--gilt) 40%, transparent), 0 2px 6px rgb(40 26 10 / 22%);
+  transition: box-shadow .35s, border-color .3s, color .3s, background .3s;
+}
+.k-x { width: 26px; height: 26px; }
+.close { width: 36px; height: 36px; }
+.map-zoom .icon-btn { width: 32px; height: 32px; }
+:is(.k-x, .k-step, .icon-btn, .close)::before {
+  content: ''; position: absolute; inset: 3px; border-radius: 50%; pointer-events: none;
+  border: 1px dashed color-mix(in srgb, var(--gilt) 45%, transparent); transition: border-color .3s;
+}
+.k-glyph { position: relative; width: 62%; height: 62%; filter: drop-shadow(0 1px 0 var(--sheen)); }
+:is(.k-x, .k-step, .icon-btn, .close):is(:hover, :focus-visible):not(:disabled) {
+  color: var(--accent-2); border-color: var(--glow);
+  background: radial-gradient(circle at 35% 25%, var(--card) 0, color-mix(in srgb, var(--glow) 12%, var(--card-2)) 60%, var(--sunk) 100%);
+  box-shadow: inset 0 1px 0 var(--sheen), inset 0 -2px 5px rgb(60 40 10 / 16%),
+    0 0 0 2px var(--card), 0 0 0 3px color-mix(in srgb, var(--glow) 75%, transparent), 0 0 14px 2px color-mix(in srgb, var(--glow) 45%, transparent);
+}
+:is(.k-x, .k-step, .icon-btn, .close):is(:hover, :focus-visible):not(:disabled)::before {
+  border-color: color-mix(in srgb, var(--glow) 85%, transparent); animation: arcane-ring 8s linear infinite;
+}
+:is(.k-x, .k-step, .icon-btn, .close):disabled { opacity: .4; }
+
+/* The flash: the glyph brightens once, then keeps a faint glow. */
+:is(.k-x, .k-step, .icon-btn, .close):is(:hover, :focus-visible):not(:disabled) > *,
+:is(.tray-toggle, .die, .dot, .k-theme button, .map-tool, .terrain-btn, .k-side-expand, .portrait-upload-badge, .portrait-remove):is(:hover, :focus-visible):not(:disabled) > * {
+  animation: arcane-flash .9s ease-out forwards;
+}
+
+/* Icons that keep their own body get the halo only. */
+:is(.tray-toggle, .die, .dot, .k-theme button, .map-tool, .terrain-btn, .k-side-expand, .portrait-upload-badge, .portrait-remove) {
+  transition: box-shadow .35s, border-color .3s, color .3s, background .3s, opacity .2s, transform var(--dur-fast, .2s);
+}
+:is(.die, .dot, .k-theme button, .map-tool, .terrain-btn, .k-side-expand, .portrait-upload-badge, .portrait-remove):is(:hover, :focus-visible):not(:disabled) {
+  border-color: color-mix(in srgb, var(--glow) 75%, var(--gilt));
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 40%, transparent), 0 0 12px 2px color-mix(in srgb, var(--glow) 40%, transparent);
+}
+.tray-toggle:is(:hover, :focus-visible) {
+  box-shadow: 0 4px 14px rgb(0 0 0 / 40%), inset 0 1px 0 rgb(255 255 255 / 30%), 0 0 0 2px color-mix(in srgb, var(--glow) 70%, transparent), 0 0 22px 4px color-mix(in srgb, var(--glow) 50%, transparent);
+}
+
+/* The rune spark (surfaces.css) on surfaces that aren't .card: they need a positioned box for the ring. */
+:is(.dash-card, .figure-choice).rune-card { position: relative; }
+
+@keyframes arcane-ring { to { transform: rotate(360deg); } }
+@keyframes arcane-flash {
+  0% { filter: none; }
+  35% { filter: brightness(1.7) drop-shadow(0 0 6px var(--glow)); }
+  100% { filter: drop-shadow(0 0 2px var(--glow)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.k-x, .k-step, .icon-btn, .close)::before { animation: none !important; }
+  :is(.k-x, .k-step, .icon-btn, .close, .tray-toggle, .die, .dot, .k-theme button, .map-tool, .terrain-btn, .k-side-expand, .portrait-upload-badge, .portrait-remove) > * {
+    animation: none !important;
+  }
+  .portrait-upload-badge:hover { transform: none; }
+}

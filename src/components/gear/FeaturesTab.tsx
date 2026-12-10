@@ -1,7 +1,7 @@
 import type { Character } from '../../lib/character';
 import type { Feature } from '../../data/supplement';
 import type { PlayApi } from '../../hooks/usePlayState';
-import { Parchment, Pips } from '../kit';
+import { Glyph, Parchment, Pips } from '../kit';
 
 /** "Druid 3" → "Druid"; "Circle of the Land 3" → "Circle of the Land"; others as they are. */
 const groupOf = (source: string) => source.replace(/\s+\d+$/, '').trim() || 'Other';
@@ -52,7 +52,7 @@ export function FeaturesTab({ c, play }: { c: Character; play: PlayApi }) {
                     <Pips total={uses.max} filled={uses.left} label={`${f.name}: ${uses.left} of ${uses.max} left`} />
                     <small>{uses.left} of {uses.max} · {uses.note}</small>
                     <button className="btn small" disabled={uses.left <= 0} onClick={uses.use}>Use</button>
-                    <button className="k-x" disabled={uses.left >= uses.max} onClick={uses.regain} aria-label={`Regain a use of ${f.name}`} title="Regain one">+</button>
+                    <button className="k-x" disabled={uses.left >= uses.max} onClick={uses.regain} aria-label={`Regain a use of ${f.name}`} title="Regain one"><Glyph name="plus" /></button>
                   </div>
                 )}
                 {f.description && <p className="k-drop k-feature-text">{f.description}</p>}

@@ -179,7 +179,7 @@ function FigurePick({ race, figure, onPick }: { race: string; figure: Figure | '
           type="button"
           role="radio"
           aria-checked={figure === f}
-          className={`figure-choice ${figure === f ? 'sel' : ''}`}
+          className={`figure-choice rune-card ${figure === f ? 'sel' : ''}`}
           onClick={() => onPick(f)}
         >
           <img src={raceImage(race, f)!} alt="" loading="lazy" />
@@ -203,7 +203,7 @@ export function SpeciesStep({ d, data, options, patch }: StepProps) {
           <button
             key={s.index}
             type="button"
-            className={`card pick-card ${d.speciesIndex === s.index ? 'sel' : ''}`}
+            className={`card rune-card pick-card ${d.speciesIndex === s.index ? 'sel' : ''}`}
             aria-pressed={d.speciesIndex === s.index}
             onClick={() => pick(s.index)}
           >
@@ -328,7 +328,7 @@ export function BackgroundStep({ d, data, options, patch }: StepProps) {
           <button
             key={b.index}
             type="button"
-            className={`card pick-card ${d.backgroundIndex === b.index ? 'sel' : ''}`}
+            className={`card rune-card pick-card ${d.backgroundIndex === b.index ? 'sel' : ''}`}
             aria-pressed={d.backgroundIndex === b.index}
             onClick={() => pick(b.index)}
           >
@@ -342,7 +342,7 @@ export function BackgroundStep({ d, data, options, patch }: StepProps) {
         ))}
         <button
           type="button"
-          className={`card pick-card pick-custom ${d.backgroundIndex === CUSTOM_BACKGROUND ? 'sel' : ''}`}
+          className={`card rune-card pick-card pick-custom ${d.backgroundIndex === CUSTOM_BACKGROUND ? 'sel' : ''}`}
           aria-pressed={d.backgroundIndex === CUSTOM_BACKGROUND}
           onClick={() => pick(CUSTOM_BACKGROUND)}
         >

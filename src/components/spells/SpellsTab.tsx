@@ -6,7 +6,7 @@ import { useSpellbook, type Spellbook } from '../../hooks/useSpellbook';
 import { useDice } from '../../lib/dice';
 import { fmt } from '../../lib/rules';
 import { SchoolIcon } from '../SchoolIcon';
-import { Parchment, Pips, WaxSeal } from '../kit';
+import { Glyph, Parchment, Pips, WaxSeal } from '../kit';
 import { SpellDeck } from './SpellDeck';
 
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
@@ -128,8 +128,8 @@ function SpellListView({ c, book, play, spells, onOpen, onBrowse }: { c: Charact
                 <span className="k-slot-head">
                   <Pips total={max} filled={free} label={`${ORD[lvl]}-level slots: ${free} of ${max} left`} />
                   <span className="k-h2-hint">{free} of {max}</span>
-                  <button className="k-x" disabled={free <= 0} onClick={() => play.useSlot(lvl)} aria-label={`Spend a ${ORD[lvl]}-level slot`} title="Spend one">−</button>
-                  <button className="k-x" disabled={free >= max} onClick={() => play.restoreSlot(lvl)} aria-label={`Regain a ${ORD[lvl]}-level slot`} title="Regain one">+</button>
+                  <button className="k-x" disabled={free <= 0} onClick={() => play.useSlot(lvl)} aria-label={`Spend a ${ORD[lvl]}-level slot`} title="Spend one"><Glyph name="minus" /></button>
+                  <button className="k-x" disabled={free >= max} onClick={() => play.restoreSlot(lvl)} aria-label={`Regain a ${ORD[lvl]}-level slot`} title="Regain one"><Glyph name="plus" /></button>
                 </span>
               )}
             </h2>
