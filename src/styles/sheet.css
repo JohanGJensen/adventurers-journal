@@ -87,22 +87,10 @@ footer { margin-top: 32px; text-align: center; color: var(--muted); font-size: .
 @keyframes slide { from { transform: translateX(40px); opacity: 0; } }
 @keyframes fade { from { opacity: 0; } }
 
-/* Dice tray */
-.tray { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column; align-items: flex-end; gap: 8px; z-index: 10; }
-.tray-toggle { width: 56px; height: 56px; border-radius: 50%; border: none; background: var(--accent); font-size: 1.6rem; box-shadow: var(--shadow); }
+/* Toasts */
 .toast { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 8px 14px; box-shadow: var(--shadow); animation: pop .25s; }
 .toast strong { font-size: 1.4rem; font-family: Cinzel, serif; }
 @keyframes pop { from { transform: translateY(8px) scale(.95); opacity: 0; } }
-.tray-panel { width: min(320px, calc(100vw - 32px)); max-height: 60vh; overflow-y: auto; background: var(--card); border: 1px solid var(--line); border-radius: 4px; padding: 12px; box-shadow: var(--shadow); }
-.tray-dice { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-.die { padding: 6px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2); font-weight: 600; }
-.log { list-style: none; padding: 0; margin: 0 0 8px; }
-.log li { display: flex; justify-content: space-between; align-items: center; padding: 6px 4px; border-bottom: 1px solid var(--line); }
-.log-label { display: block; font-weight: 500; }
-.log-expr { font-size: .78rem; color: var(--muted); }
-.log strong { font-size: 1.2rem; font-family: Cinzel, serif; }
-.nat20 strong { color: var(--accent); text-shadow: 0 0 8px var(--glow); }
-.nat1 strong { color: var(--cap); }
 
 .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
 .card-head h2 { margin-bottom: .6rem; }

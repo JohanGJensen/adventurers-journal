@@ -8,8 +8,8 @@ Adventurers Journal is an [Electron](https://www.electronjs.org/) app with a Rea
 
 - **Character sheet**: a banner with the vitals you reach for mid-fight (HP, AC, slots, uses, conditions, rests, concentration, Heroic Inspiration) and tabs for Stats (ability scores, saves, skills, actions), Spells, Inventory and Features.
 - **Spells**: today's spells as a deck of cards, with a casting effect and upcasting, or as a list; plus an SRD spell browser and picker.
-- **Dice**: roll from anywhere on the sheet, with advantage and disadvantage, and see each roll tumble in.
-- **Find & roll**: `Ctrl+K` (`⌘K`) finds pages, heroes, notes, spells and skills, and rolls dice like `2d6+3`.
+- **Physical dice**: you roll real dice at the table. The sheet shows what to add to each roll (checks, saves, skills, attacks, DCs), and a roll that changes the sheet (a hit die, a concentration save, a death save, level-up HP) takes the face you rolled.
+- **Find**: `Ctrl+K` (`⌘K`) finds pages, heroes, notes, spells, and skills and saves with their bonus.
 - **Day and night**: a Day, Night or Follow-the-system switch.
 - **Level-up wizard**: levels 1 → 20, asking only for the choices each level grants.
 - **Homebrew**: a library and editor for your own subclasses.

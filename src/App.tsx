@@ -2,7 +2,6 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCharacter } from './lib/character';
 import { navigate } from './lib/router';
 import type { CharacterDto } from './shared/types';
-import { DiceProvider } from './lib/dice';
 import { usePlayState } from './hooks/usePlayState';
 import { useInventory } from './hooks/useInventory';
 import { Banner } from './components/sheet/Banner';
@@ -13,8 +12,6 @@ import { SpellsTab } from './components/spells/SpellsTab';
 import { FeaturesTab } from './components/gear/FeaturesTab';
 import { InventoryTab } from './components/gear/InventoryTab';
 import { DetailDrawer, type Selection } from './components/DetailDrawer';
-import { DiceTray } from './components/DiceTray';
-import { DiceStage } from './components/DiceStage';
 import { SpellBrowser } from './components/SpellBrowser';
 import { LevelUp } from './components/LevelUp';
 import { api } from './lib/client';
@@ -85,7 +82,7 @@ export function App({ character, tab, onCharacterChange }: { character: Characte
   }, [c.classKey]);
 
   return (
-    <DiceProvider characterId={character.id}>
+    <>
       {!(play.ready && inventory.ready) ? <Loader size="page" label={`Opening ${c.name}’s journal`} /> : (
       <main className="sheet">
         <Banner
@@ -136,8 +133,6 @@ export function App({ character, tab, onCharacterChange }: { character: Characte
         />
       )}
       <DetailDrawer selection={selection} onClose={close} />
-      <DiceTray />
-      <DiceStage />
-    </DiceProvider>
+    </>
   );
 }

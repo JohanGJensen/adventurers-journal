@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Character } from '../../lib/character';
-import { modeFromEvent, useDice } from '../../lib/dice';
 import { CONDITIONS, type PlayApi } from '../../hooks/usePlayState';
 import type { InventoryApi } from '../../hooks/useInventory';
 import { armorClassFrom, fmt, MAX_LEVEL } from '../../lib/rules';
 import type { CharacterDto } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
 import { PortraitUpload } from '../PortraitUpload';
-import { Coin, Glyph, Parchment, Pennant, Pips, Vial, WaxSeal } from '../kit';
+import { Coin, DieInput, Glyph, Parchment, Pennant, Pips, Vial, WaxSeal } from '../kit';
 
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 
@@ -26,7 +25,6 @@ type Props = {
  * conditions, rests). When it scrolls away, a one-line copy pins to the top of the window.
  */
 export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLevelUp, onUndoLevel }: Props) {
-  const { roll } = useDice();
   const { state } = play;
   const [amount, setAmount] = useState('');
   const [hitDieRoll, setHitDieRoll] = useState('');
@@ -90,13 +88,33 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const spendRolledHitDie = () => {
     if (validHitDieRoll) spendHitDie(dieFace);
   };
-  const rollHitDieForMe = () => spendHitDie(roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON).total - c.mods.CON);
   // A roll typed while a hit die could be spent shouldn't linger, disabled, and come back armed after the next hit.
   useEffect(() => {
     if (!canSpendHitDie) setHitDieRoll('');
   }, [canSpendHitDie]);
   const endConcentration = () =>
     play.update(() => ({ concentration: null }), { type: 'spells', summary: `Ended concentration on ${state.concentration}` });
+  // A concentration save rolled at the table: the d20 face plus the CON save, against the DC the hit set.
+  const conSave = c.abilities[2].save;
+  const concentrationRoll = (face: number) => {
+    const dc = play.concentrationSave;
+    if (dc === null) return;
+    const total = face + conSave;
+    play.resolveConcentrationSave();
+    if (total < dc)
+      play.update(() => ({ concentration: null }), { type: 'spells', summary: `Lost concentration on ${state.concentration} (CON save ${face} ${fmt(conSave)} = ${total}, DC ${dc})` });
+    else play.update(() => ({}), { type: 'spells', summary: `Kept concentration on ${state.concentration} (CON save ${face} ${fmt(conSave)} = ${total}, DC ${dc})` });
+  };
+  // A death save rolled at the table: 1 is two failures, 2–9 one, 10–19 a success, and 20 is back up at 1 HP.
+  const deathSaveRoll = (face: number) => {
+    if (face === 20) return play.heal(1);
+    const fail = face === 1 ? 2 : face < 10 ? 1 : 0;
+    const success = face >= 10 ? 1 : 0;
+    play.update(
+      (s) => ({ deathSaves: { success: Math.min(3, s.deathSaves.success + success), fail: Math.min(3, s.deathSaves.fail + fail) } }),
+      (_, b) => ({ type: 'condition', summary: `Death save: rolled ${face}. ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }),
+    );
+  };
   const applyAmount = (fn: (n: number) => void) => {
     fn(n);
     setAmount('');
@@ -178,16 +196,16 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <span className="k-conc" key={state.concentration}>
                 <WaxSeal colour="blue" stamp>C</WaxSeal>
                 <span>Concentrating: <strong>{state.concentration}</strong></span>
-                <button
-                  className="btn ghost small"
-                  title={play.concentrationSave ? 'A hit calls for this save to keep concentrating' : undefined}
-                  onClick={() => {
-                    roll(play.concentrationSave ? `Concentration (CON save DC ${play.concentrationSave})` : 'Concentration (CON save)', 20, 1, c.abilities[2].save);
-                    play.resolveConcentrationSave();
-                  }}
-                >
-                  {play.concentrationSave ? <>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</> : 'CON save'}
-                </button>
+                {play.concentrationSave !== null && (
+                  <DieInput
+                    id="k-conc-roll"
+                    sides={20}
+                    label={<>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</>}
+                    hint={fmt(conSave)}
+                    action="Check"
+                    onRoll={concentrationRoll}
+                  />
+                )}
                 {play.concentrationSave && (
                   <button className="btn ghost small" onClick={play.resolveConcentrationSave} title="Rolled at the table and kept concentrating">
                     Made it
@@ -201,7 +219,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 <span className="k-vl">Death saves</span>
                 <Track label="Success" mark="✓" count={state.deathSaves.success} onSet={(v) => play.update((s) => ({ deathSaves: { ...s.deathSaves, success: v } }), (_, b) => ({ type: 'condition', summary: `Death saves: ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }))} />
                 <Track label="Failure" mark="✗" count={state.deathSaves.fail} onSet={(v) => play.update((s) => ({ deathSaves: { ...s.deathSaves, fail: v } }), (_, b) => ({ type: 'condition', summary: `Death saves: ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }))} />
-                <button className="btn ghost small" onClick={() => roll('Death save', 20)}>Roll</button>
+                <DieInput id="k-death-roll" sides={20} label="Your d20" action="Record" onRoll={deathSaveRoll} />
               </span>
             )}
           </div>
@@ -242,7 +260,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <b>{ac.value}</b>
             </span>
           </div>
-          <Coin value={fmt(c.initiative)} ribbon="Initiative" size={92} ariaLabel={`Roll initiative, ${fmt(c.initiative)}`} onClick={(e) => roll('Initiative', 20, 1, c.initiative, modeFromEvent(e))} />
+          <Coin value={fmt(c.initiative)} ribbon="Initiative" size={92} ariaLabel={`Initiative ${fmt(c.initiative)}`} />
           <Coin value={c.speed} ribbon="Speed" size={92} ariaLabel={`Speed ${c.speed} feet`} title={`${c.speed} feet`} />
 
           <div className="k-box">
@@ -271,7 +289,6 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <small title="Added to your roll">{fmt(c.mods.CON)} CON</small>
             </span>
             <button className="btn ghost small" disabled={!canSpendHitDie || !validHitDieRoll} onClick={spendRolledHitDie}>Spend one</button>
-            <button className="btn ghost small" disabled={!canSpendHitDie} onClick={rollHitDieForMe} title="Roll the hit die in the app instead">Roll for me</button>
           </div>
 
           {slotRows.length > 0 && (

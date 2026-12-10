@@ -161,9 +161,9 @@ export function Sidebar({ characterId, current, compact }: { characterId: number
         <NavLink to={`${base}/log`} icon={ICONS.log} current={current === 'log'}>History</NavLink>
 
         <div className="k-side-fill" />
-        <button type="button" className="k-side-link k-side-find" onClick={openPalette} title="Find & roll (Ctrl K)">
+        <button type="button" className="k-side-link k-side-find" onClick={openPalette} title="Find (Ctrl K)">
           <Icon d={ICONS.find} />
-          <span className="k-side-label">Find &amp; roll</span>
+          <span className="k-side-label">Find</span>
           <kbd className="k-side-label">Ctrl K</kbd>
         </button>
         <ThemeSwitch />

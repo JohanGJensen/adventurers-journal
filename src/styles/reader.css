@@ -24,7 +24,7 @@
 .k-mentions { padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg-2); }
 .k-mentions h3 { margin: 0 0 8px; font: 400 16px 'IM Fell English SC', serif; letter-spacing: .05em; color: var(--muted); text-transform: none; }
 
-/* Find & roll in the sidebar. */
+/* Find, in the sidebar. */
 .k-side-find { width: 100%; border: 0; background: none; text-align: left; font-family: inherit; cursor: pointer; }
 .k-side-find kbd { margin-left: auto; }
 kbd { font: 600 13px 'EB Garamond', serif; padding: 0 6px; border-radius: 3px; background: var(--bg); border: 1px solid var(--line); box-shadow: 0 1px 0 var(--line); color: var(--ink); }
@@ -48,8 +48,5 @@ kbd { font: 600 13px 'EB Garamond', serif; padding: 0 6px; border-radius: 3px; b
 .k-hit strong { font: 600 18px Cinzel, serif; }
 .k-palette-empty { padding: 14px 20px; font: italic 16px 'EB Garamond', serif; color: var(--muted); }
 .k-palette-foot { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 10px 20px 12px; border-top: 1px solid var(--line); background: var(--bg-2); font: italic 15px 'EB Garamond', serif; color: var(--muted); }
-.k-palette-roll { display: inline-flex; align-items: center; gap: 10px; font: normal 17px 'EB Garamond', serif; color: var(--ink); }
-.k-palette-roll strong { font: 900 24px Cinzel, serif; }
-.k-palette-roll .k-die { width: 32px; height: 32px; font-size: 13px; }
 @media (prefers-reduced-motion: reduce) { .k-palette-scrim { animation: none; } }
-@media (max-width: 599px) { .k-palette-scrim { padding-top: 12px; } .k-palette-foot span:not(.k-palette-roll):nth-child(n + 2) { display: none; } }
+@media (max-width: 599px) { .k-palette-scrim { padding-top: 12px; } .k-palette-foot span:nth-child(n + 2) { display: none; } }

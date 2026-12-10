@@ -2,7 +2,6 @@ import { useEffect, useMemo, useState } from 'react';
 import { buildCharacter, type Character } from '../lib/character';
 import { fetchLevelUpInfo, slugify } from '../lib/api';
 import { api } from '../lib/client';
-import { useDice } from '../lib/dice';
 import { ABILITIES, ABILITY_NAMES, fixedHitDie, fmt, type Ability } from '../lib/rules';
 import { toast } from '../lib/toast';
 import { levelChoiceFor, type LevelChoiceKind } from '../data/supplement';
@@ -100,7 +99,6 @@ export function LevelUp({
   onOpenSpell: (name: string) => void;
   covered: boolean;
 }) {
-  const { roll, active: diceShowing } = useDice();
   const level = c.level + 1;
   const hitDie = c.rules.hitDie;
   const [attempt, setAttempt] = useState(0);
@@ -110,8 +108,10 @@ export function LevelUp({
 
   // Drafts
   const [hp, setHp] = useState<LevelChoice['hp'] | null>(saved.hp ?? null);
-  /** the one roll this level-up gets; kept when switching to the average and back */
-  const [rolled, setRolled] = useState<number | null>(saved.rolled ?? null);
+  /** the hit die the player rolled at the table, as typed; kept when switching to the average and back */
+  const [typedRoll, setTypedRoll] = useState(saved.rolled != null ? String(saved.rolled) : '');
+  const typedFace = Number(typedRoll);
+  const rolled = typedRoll !== '' && Number.isInteger(typedFace) && typedFace >= 1 && typedFace <= hitDie ? typedFace : null;
   const [subclass, setSubclass] = useState<PickDraft | null>(saved.subclass ?? null);
   const [variant, setVariant] = useState<string | null>(saved.variant ?? null);
   const [asiMode, setAsiMode] = useState<AsiMode>(saved.asiMode ?? 'plus2');
@@ -231,18 +231,20 @@ export function LevelUp({
   const allReady = steps.every((s) => ready[s]);
 
   useEffect(() => {
-    // Esc belongs to whatever is on top: the detail drawer or the dice stage.
-    if (covered || diceShowing) return;
+    // Esc belongs to whatever is on top: the detail drawer.
+    if (covered) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && !saving && onClose();
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [covered, diceShowing, saving, onClose]);
+  }, [covered, saving, onClose]);
 
-  const rollHp = () => {
-    if (rolled !== null) return setHp({ method: 'roll', die: rolled });
-    const r = roll(`Hit points (level ${level})`, hitDie, 1, c.mods.CON);
-    setRolled(r.kept[0]);
-    setHp({ method: 'roll', die: r.kept[0] });
+  // The player rolls the hit die at the table and types the face; only a face the die can show counts.
+  const typeRoll = (value: string) => {
+    setTypedRoll(value);
+    const face = Number(value);
+    const valid = value !== '' && Number.isInteger(face) && face >= 1 && face <= hitDie;
+    if (valid) setHp({ method: 'roll', die: face });
+    else if (hp?.method === 'roll') setHp(null);
   };
 
   const toggle = (list: string[], set: (v: string[]) => void, cap: number) => (name: string) =>
@@ -338,16 +340,30 @@ export function LevelUp({
                     <strong>Take the average</strong>
                     <span>{fixedHitDie(hitDie)} {fmt(c.mods.CON)} = +{Math.max(1, fixedHitDie(hitDie) + c.mods.CON)} HP</span>
                   </button>
-                  <button className={`choice ${hp?.method === 'roll' ? 'sel' : ''}`} onClick={rollHp}>
-                    <strong>{rolled === null ? `Roll 1d${hitDie}` : 'Use my roll'}</strong>
-                    <span>
+                  <div className={`choice choice-roll ${hp?.method === 'roll' ? 'sel' : ''}`}>
+                    <label htmlFor="k-levelup-roll">
+                      <strong>My roll</strong>
+                      <span>Roll your d{hitDie} at the table and type the face</span>
+                    </label>
+                    <input
+                      id="k-levelup-roll"
+                      type="number"
+                      min="1"
+                      max={hitDie}
+                      inputMode="numeric"
+                      placeholder={`d${hitDie}`}
+                      aria-invalid={typedRoll !== '' && rolled === null}
+                      value={typedRoll}
+                      onChange={(e) => typeRoll(e.target.value)}
+                      onFocus={() => rolled !== null && setHp({ method: 'roll', die: rolled })}
+                    />
+                    <span className="choice-roll-sum">
                       {rolled !== null
-                        ? `Rolled ${rolled} ${fmt(c.mods.CON)} = +${Math.max(1, rolled + c.mods.CON)} HP`
-                        : `Between +${Math.max(1, 1 + c.mods.CON)} and +${hitDie + c.mods.CON} HP`}
+                        ? `${rolled} ${fmt(c.mods.CON)} = +${Math.max(1, rolled + c.mods.CON)} HP`
+                        : `+${Math.max(1, 1 + c.mods.CON)} to +${Math.max(1, hitDie + c.mods.CON)} HP`}
                     </span>
-                  </button>
+                  </div>
                 </div>
-                {rolled !== null && <p className="hint">You can switch between the average and your roll; the roll can’t be repeated.</p>}
                 {hp && <p className="hint">Max HP {c.hitPoints} → {preview.hitPoints}.</p>}
               </>
             )}
