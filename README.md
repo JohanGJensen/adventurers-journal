@@ -16,6 +16,7 @@ Adventurers Journal is an [Electron](https://www.electronjs.org/) app with a Rea
 - **Characters and campaigns**: the Hall of Heroes keeps several characters and campaigns, and shows who's hurt at a glance; each character has a history log. Notes belong to the campaign and every character in it shares them, on the character's Notes tab.
 - **Linked notes**: notes for sessions, the other players and their characters, quests, NPCs, places, factions, items and lore, each with its own fields (quest status, NPC attitude, …) and an optional image or portrait (an NPC or player without one shows a picture of their race). Write `[[Neverwinter]]` to link a note, or just mention a note's title or alias. Every note lists the notes that mention it. The Notes tab opens on a campaign overview (open quests, a card per kind, recent changes); the index filters by kind and tag.
 - **Import and backup**: import a character from a JSON sheet, and back up the whole database to a file.
+- **Printable cards**: the `/create-card` Claude Code skill prints a character's spells or campaign notes as poker-size cards, nine to an A4 page, in the spell deck's look.
 
 ## Installation
 
@@ -118,6 +119,7 @@ This starts Vite (with hot reload for the UI), rebuilds the Electron main proces
 | `bun run install:mac`   | Install the packaged .dmg into /Applications and remove stray builds  |
 | `bun run lore`          | Read and write a character's lore in the database (for `/character-lore`) |
 | `bun run note`          | Create campaign notes in the database (for `/campaign-note`)          |
+| `bun run cards`         | Print spells or notes as playing cards, 9 to an A4 PDF (for `/create-card`) |
 
 One standalone script isn't wired into `package.json`, because you rarely need it:
 
