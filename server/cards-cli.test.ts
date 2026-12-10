@@ -61,6 +61,18 @@ describe('cards CLI', () => {
     expect(body.spells.map((s: SpellCard) => s.level)).toEqual([...body.spells.map((s: SpellCard) => s.level)].sort());
   });
 
+  test('spells --today: the hand from play state, not the sheet', async () => {
+    const { dir, run } = journal();
+    const db = openDb(join(dir, 'dnd.sqlite'));
+    db.query('INSERT OR REPLACE INTO srd_cache (kind, slug, data_json) VALUES (?, ?, ?)').run('spells', 'cure-wounds', JSON.stringify(detail('Cure Wounds')));
+    db.query('INSERT INTO play_state (character_id, state_json, version) VALUES (1, ?, 1)').run(JSON.stringify({ chosenCantrips: ['Resistance'], prepared: ['Cure Wounds'] }));
+    db.close();
+    const names = (await run('spells', '1', '--today')).body.spells.map((s: SpellCard) => s.name);
+    expect(names).toContain('Cure Wounds'); // prepared today, not on the sheet
+    expect(names).toContain('Goodberry'); // always known (Magic Initiate)
+    expect(names).not.toContain('Entangle'); // on the sheet, not prepared today
+  });
+
   test('bad input', async () => {
     const { dir, run } = journal();
     expect((await run('spells', 'x')).code).toBe(2);

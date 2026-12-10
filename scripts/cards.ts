@@ -1,4 +1,4 @@
-// `bun scripts/cards.ts <list | spells <id> | notes <id> | render <cards.json> [--out <file.pdf>] [--allow-overflow]> [--db <path>]`
+// `bun scripts/cards.ts <list | spells <id> [--today] | notes <id> | render <cards.json> [--out <file.pdf>] [--allow-overflow]> [--db <path>]`
 // Gathers what a character's cards are made of (spells with their SRD rules, campaign notes with their art)
 // and prints card files as A4 PDFs of poker-size cards, 9 to a page. Used by the /create-card skill. Output is JSON.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -6,15 +6,17 @@ import { homedir, tmpdir } from 'node:os';
 import { extname, join, resolve } from 'node:path';
 import { deriveCharacter, getCharacter, listCharacters } from '../server/characters';
 import { openDb } from '../server/db';
+import { readPlay } from '../server/play';
 import type { Db } from '../server/sqlite';
 import { getDetail, slugify } from '../server/srd';
 import { fallbackImage } from '../src/components/notes/common';
+import { knownSpells } from '../src/lib/character';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind } from '../src/shared/types';
 import { cardsHtml } from './cards/html';
 import { asCards, type SpellCard } from './cards/types';
 import { defaultDbPath } from './lore';
 
-const USAGE = 'usage: bun scripts/cards.ts <list | spells <id> | notes <id> | render <cards.json> [--out <file.pdf>] [--allow-overflow]> [--db <path>]';
+const USAGE = 'usage: bun scripts/cards.ts <list | spells <id> [--today] | notes <id> | render <cards.json> [--out <file.pdf>] [--allow-overflow]> [--db <path>]';
 const ROOT = resolve(import.meta.dir, '..');
 const PUBLIC = join(ROOT, 'public');
 
@@ -23,12 +25,15 @@ export const defaultOutDir = (home = homedir()) => join(home, 'Documents', 'Adve
 
 type SpellOut = Omit<SpellCard, 'text'> & { text: string | null; srd: string | null };
 
-/** Every spell on the sheet as a card, with the SRD rules as `text`, or `text: null` when the SRD has none. */
-async function spells(db: Db, id: number): Promise<{ character: string; spells: SpellOut[] }> {
+/**
+ * Spells as cards, with the SRD rules as `text`, or `text: null` when the SRD has none. By default every spell
+ * on the sheet; with `today`, the hand the Spells tab shows: chosen cantrips, prepared spells and always-known ones.
+ */
+async function spells(db: Db, id: number, today = false): Promise<{ character: string; spells: SpellOut[] }> {
   const c = deriveCharacter(db, id);
   const seen = new Set<string>();
   const out: SpellOut[] = [];
-  for (const s of c.spells) {
+  for (const s of today ? knownSpells(c, readPlay(db, id).state) : c.spells) {
     if (seen.has(s.name)) continue;
     seen.add(s.name);
     let d = null;
@@ -165,8 +170,12 @@ export async function runCards(argv: string[], env: NodeJS.ProcessEnv = process.
   };
   const dbPath = option('--db') ?? defaultDbPath(env);
   const outArg = option('--out');
-  const flagAt = args.indexOf('--allow-overflow');
-  const allowOverflow = flagAt >= 0 && !!args.splice(flagAt, 1);
+  const flag = (name: string) => {
+    const i = args.indexOf(name);
+    return i >= 0 && !!args.splice(i, 1);
+  };
+  const allowOverflow = flag('--allow-overflow');
+  const today = flag('--today');
   const [cmd, arg] = args;
   const fail = (msg: string, code = 1) => ({ code, out: JSON.stringify({ error: msg }) });
   const ok = (body: unknown) => ({ code: 0, out: JSON.stringify(body, null, 2) });
@@ -185,7 +194,7 @@ export async function runCards(argv: string[], env: NodeJS.ProcessEnv = process.
   };
   try {
     if (cmd === 'list') return ok(listCharacters(getDb()).map((c) => ({ id: c.id, name: c.name, subtitle: c.subtitle })));
-    if (cmd === 'spells') return ok(await spells(getDb(), id));
+    if (cmd === 'spells') return ok(await spells(getDb(), id, today));
     if (cmd === 'notes') return ok(notes(getDb(), id));
 
     let cards;

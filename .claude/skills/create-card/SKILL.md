@@ -22,6 +22,7 @@ cached yet fills the SRD cache, as the app does.
 |---|---|
 | `list` | id, name and subtitle for every character |
 | `spells <id>` | Every spell on the sheet as a ready-made spell card: name, level, school, casting time, range, components, duration, concentration, ritual, `source` (Class, Magic Initiate, Gnome…), an optional sheet `note`, and `text`, which is the **full** SRD rules or `null` when the SRD has none |
+| `spells <id> --today` | The same, but for today's hand as the Spells tab shows it: the chosen cantrips, the prepared spells and the always-known ones (race, feat, subclass). Use it for "active", "prepared", "today's" or "current" spells |
 | `notes <id>` | The character's campaign notes as note cards: `noteKind`, `title`, a suggested `subtitle` built from the note's fields, `fields` (labelled, for writing a better subtitle), `image` (`note:<id>` for its own picture, else a `/fallbacks/…` or `/races/…` stand-in, or null) and the full body as `text` |
 | `render <cards.json> [--out <file.pdf>]` | Checks the card file and prints the PDF. If any card's text doesn't fit, it prints nothing and exits 3 with `{"overflow": [names]}` |
 | `render … --allow-overflow` | Prints anyway, with clipped text. Only for a quick preview, never for the user's deck |
@@ -55,7 +56,9 @@ supports `**bold**`, one paragraph per line, and `- ` lines as bullets. `[[links
    NPCs", "quests that are still active").
 
 2. **Fetch.** Run `spells <id>` and/or `notes <id>`, then apply the filter. "All spells" means every spell on
-   the sheet, including race and feat spells.
+   the sheet, including race and feat spells. "Active", "prepared", "current" or "today's" spells mean
+   today's hand: use `spells <id> --today`. A druid or cleric prepares from the whole class list, so this hand
+   can hold spells that aren't on the sheet.
 
 3. **Missing rules: ask, don't invent.** If any spell has `text: null`, list those spells and ask the user
    with AskUserQuestion, one question for all of them. The options are: paste the rules for me / skip these
@@ -69,8 +72,9 @@ supports `**bold**`, one paragraph per line, and `- ` lines as bullets. `[[links
      conditions. Drop the flavour ("Whispering to the spirits of nature…") and repeats of the header
      (range, duration). Use short forms: `ft`, `Str`/`Dex`/`Con`/`Int`/`Wis`/`Cha`, "vs your spell save DC".
      If the full text already fits, keep it as it is.
-   - Put the scaling in `higher` as one line ("+1d8 per slot level above 1st"). For cantrip scaling, use
-     "5th level: 2d10; 11th: 3d10; 17th: 4d10".
+   - Put the scaling in `higher` as one line ("+1d8 per slot level above 1st"), and take it out of `text`
+     (the 2024 SRD's "Cantrip Upgrade." and "Using a Higher-Level Spell Slot." paragraphs). For cantrip
+     scaling, use "5th level: 2d10; 11th: 3d10; 17th: 4d10".
    - Keep `source` (except Class, which isn't shown) and the sheet's `note`. They print in the footer.
    - **Notes:** write a better `subtitle` from `fields` (role, attitude, status, location) and summarise
      the body into what's useful at the table, at about 380 characters. Leave out notes with an empty body,
