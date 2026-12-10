@@ -1,13 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Character } from '../../lib/character';
-import { modeFromEvent, useDice } from '../../lib/dice';
 import { CONDITIONS, type PlayApi } from '../../hooks/usePlayState';
 import type { InventoryApi } from '../../hooks/useInventory';
 import { armorClassFrom, fmt, MAX_LEVEL } from '../../lib/rules';
 import type { CharacterDto } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
 import { PortraitUpload } from '../PortraitUpload';
-import { Coin, Glyph, Parchment, Pennant, Pips, Vial, WaxSeal } from '../kit';
+import { DieInput, Glyph, Parchment, Pips, Vial, WaxSeal } from '../kit';
 
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 
@@ -26,7 +25,6 @@ type Props = {
  * conditions, rests). When it scrolls away, a one-line copy pins to the top of the window.
  */
 export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLevelUp, onUndoLevel }: Props) {
-  const { roll } = useDice();
   const { state } = play;
   const [amount, setAmount] = useState('');
   const [hitDieRoll, setHitDieRoll] = useState('');
@@ -90,13 +88,33 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const spendRolledHitDie = () => {
     if (validHitDieRoll) spendHitDie(dieFace);
   };
-  const rollHitDieForMe = () => spendHitDie(roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON).total - c.mods.CON);
   // A roll typed while a hit die could be spent shouldn't linger, disabled, and come back armed after the next hit.
   useEffect(() => {
     if (!canSpendHitDie) setHitDieRoll('');
   }, [canSpendHitDie]);
   const endConcentration = () =>
     play.update(() => ({ concentration: null }), { type: 'spells', summary: `Ended concentration on ${state.concentration}` });
+  // A concentration save rolled at the table: the d20 face plus the CON save, against the DC the hit set.
+  const conSave = c.abilities[2].save;
+  const concentrationRoll = (face: number) => {
+    const dc = play.concentrationSave;
+    if (dc === null) return;
+    const total = face + conSave;
+    play.resolveConcentrationSave();
+    if (total < dc)
+      play.update(() => ({ concentration: null }), { type: 'spells', summary: `Lost concentration on ${state.concentration} (CON save ${face} ${fmt(conSave)} = ${total}, DC ${dc})` });
+    else play.update(() => ({}), { type: 'spells', summary: `Kept concentration on ${state.concentration} (CON save ${face} ${fmt(conSave)} = ${total}, DC ${dc})` });
+  };
+  // A death save rolled at the table: 1 is two failures, 2–9 one, 10–19 a success, and 20 is back up at 1 HP.
+  const deathSaveRoll = (face: number) => {
+    if (face === 20) return play.heal(1);
+    const fail = face === 1 ? 2 : face < 10 ? 1 : 0;
+    const success = face >= 10 ? 1 : 0;
+    play.update(
+      (s) => ({ deathSaves: { success: Math.min(3, s.deathSaves.success + success), fail: Math.min(3, s.deathSaves.fail + fail) } }),
+      (_, b) => ({ type: 'condition', summary: `Death save: rolled ${face}. ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }),
+    );
+  };
   const applyAmount = (fn: (n: number) => void) => {
     fn(n);
     setAmount('');
@@ -110,30 +128,22 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
       {c.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}
     </div>
   );
+  const passivePerception = 10 + (c.skills.find((s) => s.name === 'Perception')?.bonus ?? 0);
+  const caster = c.spellAbility !== null;
+  const hpLow = state.hp <= c.hitPoints / 2;
+  const deathTrack = (key: 'success' | 'fail') => (v: number) =>
+    play.update((s) => ({ deathSaves: { ...s.deathSaves, [key]: v } }), (_, b) => ({ type: 'condition', summary: `Death saves: ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }));
 
   return (
     <>
       <PinBar c={c} play={play} ac={ac.value} show={pinned} slotRows={slotRows} />
       <Parchment as="header" gilt className="k-banner" ref={ref}>
-        <span className="k-banner-stitch" aria-hidden="true" />
-        <Pennant className="k-banner-pennant">
-          <ClassEmblem classKey={c.classKey} className="emblem" />
-        </Pennant>
-
         <div className="k-banner-who">
-          <div className="k-laurel">
-            <svg className="k-laurel-wreath" viewBox="0 0 132 132" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-              <path d="M66 124C30 122 10 96 10 64S28 14 50 8" />
-              <path d="M66 124c36-2 56-28 56-60S104 14 82 8" />
-              <g fill="currentColor" stroke="none">
-                {[[14, 88, -60], [10, 66, -85], [14, 44, -115], [27, 25, -140], [28, 108, -30], [118, 88, 60], [122, 66, 85], [118, 44, 115], [105, 25, 140], [104, 108, 30]].map(([x, y, r]) => (
-                  <ellipse key={`${x}-${y}`} cx={x} cy={y} rx="9" ry="4" transform={`rotate(${r} ${x} ${y})`} />
-                ))}
-              </g>
-            </svg>
+          <div className="k-portrait-wrap">
             <PortraitUpload characterId={characterId} name={c.name} hasPortrait={!!c.portrait} onSaved={onPortraitSaved}>
               {portrait}
             </PortraitUpload>
+            <span className="k-portrait-badge" aria-hidden="true"><ClassEmblem classKey={c.classKey} className="emblem" /></span>
           </div>
           <div className="k-banner-name">
             <h1>{c.name}</h1>
@@ -144,7 +154,6 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
             <dl className="k-banner-tags">
               <div><dt>Background</dt><dd>{c.background}</dd></div>
               <div title={c.alignmentDescription}><dt>Alignment</dt><dd>{c.alignment}</dd></div>
-              <div><dt>Proficiency</dt><dd>+{c.profBonus}</dd></div>
             </dl>
           </div>
           <div className="k-banner-actions">
@@ -172,52 +181,67 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
           </div>
         </div>
 
-        {(state.concentration || state.hp === 0) && (
-          <div className="k-banner-alerts">
-            {state.concentration && (
-              <span className="k-conc" key={state.concentration}>
-                <WaxSeal colour="blue" stamp>C</WaxSeal>
-                <span>Concentrating: <strong>{state.concentration}</strong></span>
-                <button
-                  className="btn ghost small"
-                  title={play.concentrationSave ? 'A hit calls for this save to keep concentrating' : undefined}
-                  onClick={() => {
-                    roll(play.concentrationSave ? `Concentration (CON save DC ${play.concentrationSave})` : 'Concentration (CON save)', 20, 1, c.abilities[2].save);
-                    play.resolveConcentrationSave();
-                  }}
-                >
-                  {play.concentrationSave ? <>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</> : 'CON save'}
+        {state.concentration && (
+          <div className="k-conc" key={state.concentration}>
+            <WaxSeal colour="blue" stamp>C</WaxSeal>
+            <span className="k-conc-name">Concentrating on <strong>{state.concentration}</strong></span>
+            {play.concentrationSave !== null && (
+              <>
+                <DieInput
+                  id="k-conc-roll"
+                  sides={20}
+                  label={<>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</>}
+                  hint={fmt(conSave)}
+                  action="Check"
+                  onRoll={concentrationRoll}
+                />
+                <button className="btn ghost small" onClick={play.resolveConcentrationSave} title="Rolled at the table and kept concentrating">
+                  Made it
                 </button>
-                {play.concentrationSave && (
-                  <button className="btn ghost small" onClick={play.resolveConcentrationSave} title="Rolled at the table and kept concentrating">
-                    Made it
-                  </button>
-                )}
-                <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}><Glyph name="close" /></button>
-              </span>
+              </>
             )}
-            {state.hp === 0 && (
-              <span className="k-death">
-                <span className="k-vl">Death saves</span>
-                <Track label="Success" mark="✓" count={state.deathSaves.success} onSet={(v) => play.update((s) => ({ deathSaves: { ...s.deathSaves, success: v } }), (_, b) => ({ type: 'condition', summary: `Death saves: ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }))} />
-                <Track label="Failure" mark="✗" count={state.deathSaves.fail} onSet={(v) => play.update((s) => ({ deathSaves: { ...s.deathSaves, fail: v } }), (_, b) => ({ type: 'condition', summary: `Death saves: ${b.deathSaves.success} ✓ / ${b.deathSaves.fail} ✗` }))} />
-                <button className="btn ghost small" onClick={() => roll('Death save', 20)}>Roll</button>
-              </span>
-            )}
+            <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}><Glyph name="close" /></button>
           </div>
         )}
 
-        <div className="k-vitals">
-          <div className="k-hp">
+        {state.hp === 0 && (
+          <section className="k-death" aria-label="Death saves">
+            <span className="k-death-head">
+              <span className="k-death-title">Death saves</span>
+              <small>{c.name} is down. Roll a d20 at the table: 1 is two failures, 2–9 one, 10–19 a success, 20 is up at 1 HP.</small>
+            </span>
+            <span className="k-death-tracks">
+              <Beads label="Success" mark="✓" tone="good" count={state.deathSaves.success} onSet={deathTrack('success')} />
+              <Beads label="Failure" mark="✗" tone="bad" count={state.deathSaves.fail} onSet={deathTrack('fail')} />
+            </span>
+            <DieInput id="k-death-roll" sides={20} label="Your d20" action="Record" onRoll={deathSaveRoll} />
+          </section>
+        )}
+
+        <section className="k-strip" aria-label="Combat numbers">
+          <div className="k-stat k-stat-ac" title={`AC from ${ac.source}. Make armor or a shield active under Inventory to update it.`}>
+            <span className="k-vl">Armour class</span>
+            <b>{ac.value}</b>
+            <small>{ac.source}</small>
+          </div>
+          <Stat icon="bolt" label="Initiative" value={fmt(c.initiative)} note="DEX" />
+          <Stat icon="arrow" label="Speed" value={c.speed} note="feet" />
+          <Stat icon="star" label="Proficiency" value={`+${c.profBonus}`} note={`level ${c.level}`} />
+          <Stat icon="eye" label="Perception" value={passivePerception} note="passive" />
+          {caster && <Stat icon="spark" label="Spell DC" value={c.spellSaveDC} note={`attack ${fmt(c.spellAttack)}`} />}
+        </section>
+
+        <div className="k-res">
+          <section className="k-well k-hp" aria-label="Hit points">
             <div className="k-hp-top">
               <span className="k-vl">Hit points</span>
-              <span className="k-hp-n">{state.hp}</span>
+              <span className={`k-hp-n ${hpLow ? 'low' : ''}`}>{state.hp}</span>
               <span className="k-hp-max">/ {c.hitPoints}</span>
               {state.tempHp > 0 && <span className="k-chip blue">+{state.tempHp} temp</span>}
             </div>
             <Vial value={state.hp} max={c.hitPoints} temp={state.tempHp} />
             <div className="k-hp-controls">
-              <label className="k-sr" htmlFor="k-hp-amount">Amount</label>
+              <label className="k-vl" htmlFor="k-hp-amount">Amount</label>
               <input
                 id="k-hp-amount"
                 type="number"
@@ -234,24 +258,15 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <button className="btn small" disabled={!n} onClick={() => applyAmount(play.heal)}>Heal</button>
               <button className="btn ghost small" disabled={amount.trim() === '' || Number(amount) < 0} onClick={() => applyAmount(play.setTemp)}>Set temp</button>
             </div>
-          </div>
+          </section>
 
-          <div className="k-crest" role="img" aria-label={`Armour class ${ac.value}`} title={`AC from ${ac.source}. Make armor or a shield active under Inventory to update it.`}>
-            <span>
-              <span className="k-vl">AC</span>
-              <b>{ac.value}</b>
-            </span>
-          </div>
-          <Coin value={fmt(c.initiative)} ribbon="Initiative" size={92} ariaLabel={`Roll initiative, ${fmt(c.initiative)}`} onClick={(e) => roll('Initiative', 20, 1, c.initiative, modeFromEvent(e))} />
-          <Coin value={c.speed} ribbon="Speed" size={92} ariaLabel={`Speed ${c.speed} feet`} title={`${c.speed} feet`} />
-
-          <div className="k-box">
-            <span className="k-vl">Hit dice</span>
-            <span className="k-box-n">
-              {hitDiceLeft}<small>/{c.level} d{c.rules.hitDie}</small>
-            </span>
-            <span className="k-box-row k-hitdie">
-              <label className="k-sr" htmlFor="k-hitdie-roll">Your d{c.rules.hitDie} roll</label>
+          <section className="k-well k-rest" aria-label="Hit dice and rest">
+            <div className="k-well-head">
+              <span className="k-vl">Hit dice</span>
+              <span className="k-well-n">{hitDiceLeft}<small> / {c.level} d{c.rules.hitDie}</small></span>
+            </div>
+            <span className="k-hitdie">
+              <label htmlFor="k-hitdie-roll">Your d{c.rules.hitDie}</label>
               <input
                 id="k-hitdie-roll"
                 type="number"
@@ -268,41 +283,40 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                   if (e.key === 'Enter' && canSpendHitDie) spendRolledHitDie();
                 }}
               />
-              <small title="Added to your roll">{fmt(c.mods.CON)} CON</small>
+              <small title="Added to your roll">{fmt(c.mods.CON)}</small>
+              <button className="btn ghost small" disabled={!canSpendHitDie || !validHitDieRoll} onClick={spendRolledHitDie}>Spend</button>
             </span>
-            <button className="btn ghost small" disabled={!canSpendHitDie || !validHitDieRoll} onClick={spendRolledHitDie}>Spend one</button>
-            <button className="btn ghost small" disabled={!canSpendHitDie} onClick={rollHitDieForMe} title="Roll the hit die in the app instead">Roll for me</button>
-          </div>
+            <div className="k-rests">
+              <button className="btn ghost" onClick={play.shortRest} title={c.rules.caster === 'pact' ? 'Restores short-rest resources and your Pact Magic slots' : 'Restores short-rest resources and one Wild Shape use'}>Short rest</button>
+              <button className="btn" onClick={longRest}>Long rest</button>
+            </div>
+          </section>
 
           {slotRows.length > 0 && (
-            <div className="k-box">
+            <section className="k-well k-slots" aria-label="Spell slots">
               <span className="k-vl">Spell slots</span>
               {slotRows.map((r) => (
-                <span className="k-box-row" key={r.level}>
-                  <small>{ORD[r.level - 1]}</small>
-                  <Pips total={r.max} filled={r.left} label={`${ORD[r.level - 1]}-level slots: ${r.left} of ${r.max} left`} />
-                  <button className="k-x" disabled={r.left <= 0} onClick={() => play.useSlot(r.level)} aria-label={`Spend a ${ORD[r.level - 1]}-level slot`} title="Spend one"><Glyph name="minus" /></button>
-                  <button className="k-x" disabled={r.left >= r.max} onClick={() => play.restoreSlot(r.level)} aria-label={`Regain a ${ORD[r.level - 1]}-level slot`} title="Regain one"><Glyph name="plus" /></button>
-                </span>
+                <SlotRow key={r.level} level={r.level} left={r.left} max={r.max} onUse={() => play.useSlot(r.level)} onRegain={() => play.restoreSlot(r.level)} />
               ))}
-            </div>
+            </section>
           )}
+        </div>
 
+        <div className="k-res k-res-2">
           {(c.wildShapeUses > 0 || c.resources.length > 0) && (
-            <div className="k-box">
-              <span className="k-vl">Uses</span>
+            <section className="k-well k-uses-well" aria-label="Class resources">
               {c.wildShapeUses > 0 && (
-                <Uses name="Wild Shape" left={wildLeft} max={c.wildShapeUses} onUse={play.useWildShape} onRegain={play.restoreWildShape} />
+                <Uses name="Wild Shape" note="back on a short rest" left={wildLeft} max={c.wildShapeUses} onUse={play.useWildShape} onRegain={play.restoreWildShape} />
               )}
               {c.resources.map((r) => (
-                <Uses key={r.key} name={r.name} note={`${r.recharge} rest`} left={r.max - (state.resourcesUsed[r.key] ?? 0)} max={r.max} onUse={() => play.useResource(r.key)} onRegain={() => play.restoreResource(r.key)} />
+                <Uses key={r.key} name={r.name} note={`back on a ${r.recharge} rest`} left={r.max - (state.resourcesUsed[r.key] ?? 0)} max={r.max} onUse={() => play.useResource(r.key)} onRegain={() => play.restoreResource(r.key)} />
               ))}
-            </div>
+            </section>
           )}
 
-          <div className="k-box k-conditions">
-            <span className="k-vl">Conditions</span>
+          <section className="k-well k-conditions" aria-label="Conditions">
             <span className="k-chips">
+              <span className="k-vl">Conditions</span>
               {state.conditions.map((name) => (
                 <button key={name} className="k-chip red" title={`Remove ${name}`} onClick={() => play.toggleCondition(name)}>
                   {name} <span aria-hidden="true">×</span>
@@ -317,12 +331,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 ))}
               </span>
             )}
-          </div>
-
-          <div className="k-rests">
-            <button className="btn ghost" onClick={play.shortRest} title={c.rules.caster === 'pact' ? 'Restores short-rest resources and your Pact Magic slots' : 'Restores short-rest resources and one Wild Shape use'}>Short rest</button>
-            <button className="btn" onClick={longRest}>Long rest</button>
-          </div>
+          </section>
         </div>
 
         {c.variants && (
@@ -364,10 +373,45 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   );
 }
 
+const ICONS = {
+  bolt: 'M13 2L4 14h7l-1 8 9-12h-7z',
+  arrow: 'M4 12h13M13 6l6 6-6 6',
+  star: 'M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12zM12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6',
+  spark: 'M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6',
+} as const;
+
+/** One tile of the combat strip: a label with its icon, the number, and where it comes from. */
+function Stat({ icon, label, value, note }: { icon: keyof typeof ICONS; label: string; value: string | number; note: string }) {
+  return (
+    <div className="k-stat">
+      <span className="k-vl">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg>
+        {label}
+      </span>
+      <b>{value}</b>
+      <small>{note}</small>
+    </div>
+  );
+}
+
+/** One spell-slot level: ordinal, pips, spend and regain. The banner and the Spells tab share it. */
+export function SlotRow({ level, left, max, onUse, onRegain }: { level: number; left: number; max: number; onUse: () => void; onRegain: () => void }) {
+  const ord = ORD[level - 1];
+  return (
+    <span className="k-slot-row">
+      <small>{ord}</small>
+      <Pips total={max} filled={left} label={`${ord}-level slots: ${left} of ${max} left`} />
+      <button className="k-x" disabled={left <= 0} onClick={onUse} aria-label={`Spend a ${ord}-level slot`} title="Spend one"><Glyph name="minus" /></button>
+      <button className="k-x" disabled={left >= max} onClick={onRegain} aria-label={`Regain a ${ord}-level slot`} title="Regain one"><Glyph name="plus" /></button>
+    </span>
+  );
+}
+
 function Uses({ name, note, left, max, onUse, onRegain }: { name: string; note?: string; left: number; max: number; onUse: () => void; onRegain: () => void }) {
   return (
-    <span className="k-box-row k-uses">
-      <small title={note}>{name}</small>
+    <span className="k-uses">
+      <span className="k-uses-name"><span className="k-vl">{name}</span>{note && <small>{note}</small>}</span>
       <Pips total={max} filled={left} label={`${name}: ${left} of ${max} left`} />
       <button className="btn ghost small" disabled={left <= 0} onClick={onUse}>Use</button>
       <button className="k-x" disabled={left >= max} onClick={onRegain} aria-label={`Regain a use of ${name}`} title="Regain one"><Glyph name="plus" /></button>
@@ -375,11 +419,15 @@ function Uses({ name, note, left, max, onUse, onRegain }: { name: string; note?:
   );
 }
 
-function Track({ label, mark, count, onSet }: { label: string; mark: string; count: number; onSet: (v: number) => void }) {
+/** Three death-save beads, set by hand; a typed d20 fills them too. */
+function Beads({ label, mark, tone, count, onSet }: { label: string; mark: string; tone: 'good' | 'bad'; count: number; onSet: (v: number) => void }) {
   return (
-    <span className="track">
+    <span className={`k-beads ${tone}`}>
+      <span className="k-vl">{label}</span>
       {[1, 2, 3].map((i) => (
-        <button key={i} className={`dot ${i <= count ? 'on' : ''}`} onClick={() => onSet(i === count ? i - 1 : i)} aria-label={`${label} ${i}`}>{mark}</button>
+        <button key={i} className={`k-bead ${i <= count ? 'on' : ''}`} aria-pressed={i <= count} onClick={() => onSet(i === count ? i - 1 : i)} aria-label={`${label} ${i}`}>
+          {i <= count ? mark : ''}
+        </button>
       ))}
     </span>
   );

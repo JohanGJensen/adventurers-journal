@@ -1,9 +1,5 @@
-/* ---------- Stats tab: ability coins, skills and senses, actions, today's spells ---------- */
-/* Abilities across the top; then skills in a column of their own and the rest taking the room left, which splits
-   in two (actions, today's spells) once the window is wide enough. */
+/* ---------- Stats tab: ability cards (with saves and skills), then actions and today's spells ---------- */
 .k-stats { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; align-items: start; }
-@media (min-width: 1000px) { .k-stats { grid-template-columns: minmax(320px, 420px) minmax(0, 1fr); } }
-.k-abilities { grid-column: 1 / -1; }
 .k-stack { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 18px; align-items: start; }
 .k-card { padding: 20px 20px 18px; }
 .k-h2 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 14px; padding-bottom: 12px; background: var(--rule) center bottom / 100% 14px no-repeat; font: 600 13px/1.3 Cinzel, serif; letter-spacing: .2em; text-transform: uppercase; color: var(--gilt); }
@@ -12,45 +8,54 @@
 .k-h3 { margin: 16px 0 6px; font: 600 11px Cinzel, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
 .k-hint { margin: 12px 0 0; font: italic 15px 'EB Garamond', serif; color: var(--muted); }
 
-/* Six coins; each has its check and save beneath. */
-.k-coins { --coin: 116px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(132px, 30%), 1fr)); gap: 18px 10px; padding: 4px 0 2px; }
-@media (min-width: 1440px) { .k-coins { --coin: 128px; grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-.k-ability { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.k-base { margin-top: -6px; font: 600 10px/18px Cinzel, serif; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); text-align: center; }
-.k-base b { font-size: 12px; letter-spacing: 0; color: var(--ink); }
-.k-base small { vertical-align: top; font: italic 13px/18px 'EB Garamond', serif; letter-spacing: 0; text-transform: none; }
-.k-rolls { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
-.k-rolls button {
-  display: inline-flex; align-items: baseline; gap: 5px; min-height: 34px; padding: 0 11px; border-radius: 999px; line-height: 32px; /* a full-height line box so the text sits mid-pill; baseline alone pins it to the top */
-  border: 1px solid var(--line); background: transparent; color: var(--muted); font: 600 10.5px Cinzel, serif; letter-spacing: .14em; text-transform: uppercase;
-}
-.k-rolls button b { font: 700 14px/32px Cinzel, serif; letter-spacing: 0; color: var(--ink); }
-.k-rolls button:hover { border-color: var(--gilt); background: color-mix(in srgb, var(--gilt) 18%, transparent); }
-.k-rolls button.pr { border-color: var(--accent); background: var(--accent-soft); }
-.k-rolls button.pr b { color: var(--accent); }
-.k-rolls button:focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+/* Ability cards: the modifier in a gilt medallion, the score beneath the name, the save as a pill; then the skills
+   that use the ability, values right-aligned. Three across on a laptop, two on a tablet, one on a phone. */
+.k-ability-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: var(--s-3); }
+.k-ability-card { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: var(--r-md); border: 1px solid var(--line-soft); background: linear-gradient(180deg, color-mix(in srgb, var(--sunk) 70%, transparent), var(--sunk)); box-shadow: inset 0 1px 3px rgb(0 0 0 / 12%); }
+.k-ability-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.k-medal { width: 56px; height: 56px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--card); box-shadow: inset 0 0 0 2px var(--gilt), inset 0 0 0 5px var(--card), inset 0 0 0 6px var(--line-soft), 0 2px 6px rgb(0 0 0 / 18%); font: 700 23px/1 Cinzel, serif; font-variant-numeric: tabular-nums; color: var(--ink); }
+.k-ability-name { flex: 1 1 0; min-width: max-content; display: grid; line-height: 1.25; }
+.k-ability-name strong { font: 600 13px Cinzel, serif; letter-spacing: .1em; text-transform: uppercase; }
+.k-ability-name small { font: 400 14px 'EB Garamond', serif; color: var(--muted); }
+.k-save { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: var(--r-pill); border: 1px solid var(--line); }
+.k-save b { font: 700 17px Cinzel, serif; font-variant-numeric: tabular-nums; }
+.k-save.pr { border-color: var(--accent); background: var(--accent-soft); }
+.k-save.pr b { color: var(--accent); }
+.k-skill-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line-soft); }
+.k-skill-list li { display: grid; grid-template-columns: 11px 1fr 40px; align-items: center; gap: 10px; min-height: 34px; border-bottom: 1px solid var(--line-soft); }
+.k-skill-list li:last-child { border-bottom: 0; }
+.k-skill-name { font: 400 17px 'EB Garamond', serif; }
+.k-passive { margin-left: 8px; font: italic 14px 'EB Garamond', serif; color: var(--muted); }
+.k-skill-list b { text-align: right; font: 700 16px Cinzel, serif; font-variant-numeric: tabular-nums; }
+.k-skill-list b.pr { color: var(--accent); }
+.k-ability-note { margin: 0; padding-top: 10px; border-top: 1px solid var(--line-soft); font: italic 15px 'EB Garamond', serif; color: var(--muted); }
+.k-gem { width: 10px; height: 10px; flex: none; display: inline-block; transform: rotate(45deg); border: 1.5px solid var(--gilt); box-sizing: border-box; }
+.k-gem.on { background: linear-gradient(135deg, var(--glow), var(--accent)); border-color: var(--accent); box-shadow: 0 0 6px color-mix(in srgb, var(--glow) 70%, transparent); }
+.k-h2-hint .k-gem { margin-right: 4px; vertical-align: 1px; }
+@media (prefers-color-scheme: dark) { .k-medal { text-shadow: 0 0 14px rgb(255 200 120 / 18%); } }
 
-/* Rows: skills and actions. */
+/* Rows: spell lists on the Spells tab. */
 .k-rows { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
-.k-row { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 36px; padding: 3px 8px; border: 0; border-radius: 8px; background: none; text-align: left; color: var(--ink); font: 400 17px 'EB Garamond', serif; }
-.k-row:hover { background: var(--accent-soft); }
-.k-row:focus-visible { outline: 2px solid var(--gilt); outline-offset: -2px; }
 .k-row-name { flex: 1; min-width: 0; }
 .k-row-name small { font: 400 13px 'IM Fell English SC', serif; letter-spacing: .04em; color: var(--muted); }
-.k-row-val { font: 600 17px Cinzel, serif; font-variant-numeric: tabular-nums; }
-.k-gem { width: 11px; height: 11px; flex: none; transform: rotate(45deg); border: 1.5px solid var(--gilt); box-sizing: border-box; }
-.k-gem.on { background: linear-gradient(135deg, var(--glow), var(--accent)); box-shadow: 0 0 6px color-mix(in srgb, var(--glow) 70%, transparent); }
-.k-senses { display: grid; gap: 4px; margin: 0; }
-.k-senses div { display: flex; justify-content: space-between; gap: 10px; padding: 3px 8px; }
-.k-senses dt { font: 400 17px 'EB Garamond', serif; }
-.k-senses dd { margin: 0; font: 600 17px Cinzel, serif; }
 
-.k-action { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
-.k-action:last-child { border-bottom: 0; }
-.k-action strong { font: 600 17px 'EB Garamond', serif; }
-.k-action .k-row-name small { font: italic 14px 'EB Garamond', serif; letter-spacing: 0; }
-.k-action .btn { min-height: 32px; font-family: Cinzel, serif; }
-.k-action-flat { font: 600 15px Cinzel, serif; color: var(--muted); }
+/* Actions: a table with the numbers in their own columns. */
+.k-table-wrap { overflow-x: auto; }
+.k-actions { width: 100%; border-collapse: collapse; font: 400 16px 'EB Garamond', serif; }
+.k-actions thead th { padding: 0 8px 8px 0; text-align: left; font: 600 10.5px Cinzel, serif; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.k-actions tbody tr { border-top: 1px solid var(--line-soft); }
+.k-actions tbody th { padding: 10px 8px 10px 0; text-align: left; font: 600 17px 'EB Garamond', serif; }
+.k-actions td { padding: 10px 8px; vertical-align: baseline; }
+.k-actions .num { text-align: right; }
+.k-actions .hit { font: 700 18px Cinzel, serif; color: var(--accent); font-variant-numeric: tabular-nums; }
+.k-actions .dmg { font: 600 16px Cinzel, serif; white-space: nowrap; }
+.k-actions .note { font-style: italic; color: var(--muted); }
+
+/* Small numbered tiles (casting numbers): the combat strip's tile, three or more to a row. */
+.k-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: var(--s-3); }
+.k-tiles .k-stat b { font-size: 28px; }
+.k-stat.mine { background: var(--accent-soft); border-color: var(--accent); }
+.k-stat.mine b { color: var(--accent); }
 
 /* Today's spells: chips that open the Spells tab. */
 .k-spell-chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
@@ -62,28 +67,9 @@
 .k-spell-chip:hover { border-color: var(--gilt); box-shadow: 0 0 14px color-mix(in srgb, var(--glow) 45%, transparent); }
 .k-spell-chip .school-icon { width: 20px; height: 20px; color: var(--accent); }
 
-/* The last roll: a parchment slip with the d20 that tumbled in; gold on a natural 20. */
-.toast.k-roll-slip { gap: 12px; padding: 8px 16px 8px 8px; background: var(--surface); border-color: color-mix(in srgb, var(--gilt) 60%, transparent); animation: k-unroll .45s var(--ease-spring) both; }
-.k-roll-label { font: 500 16px 'EB Garamond', serif; }
-.k-die {
-  width: 40px; height: 40px; flex: none; display: grid; place-items: center; font: 900 16px Cinzel, serif; color: #f3eee1;
-  background: radial-gradient(circle at 35% 30%, var(--accent-2), color-mix(in srgb, var(--accent) 75%, black));
-  clip-path: polygon(50% 0, 95% 25%, 95% 75%, 50% 100%, 5% 75%, 5% 25%);
-  animation: k-tumble .7s var(--ease-spring) both;
-}
-@media (prefers-color-scheme: dark) { .k-die { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--accent) 55%, black), color-mix(in srgb, var(--accent) 30%, black)); } }
-.nat20 .k-die { background: radial-gradient(circle at 35% 30%, #f2d27a, var(--gilt)); color: var(--brass-ink); filter: drop-shadow(0 0 10px #ffd36b); }
-.nat1 .k-die { background: radial-gradient(circle at 35% 30%, color-mix(in srgb, var(--wax) 70%, white), var(--wax)); }
-@keyframes k-tumble { from { transform: rotate(-540deg) scale(.3); } to { transform: none; } }
-@keyframes k-unroll { from { clip-path: inset(0 50% 0 50%); opacity: 0; } to { clip-path: inset(0); opacity: 1; } }
-@media (prefers-reduced-motion: reduce) { .toast.k-roll-slip, .k-die { animation: none !important; } }
-
 @media (max-width: 599px) {
   .k-card { padding: 16px 14px 14px; }
-  .k-coins { gap: 20px 4px; }
-  .k-rolls button { padding: 0 8px; }
 }
 
 /* Spell save DC and spell attack at the top of Today's spells. */
 .k-today-numbers { margin-bottom: 12px; }
-.k-today-numbers .k-box { min-width: 0; flex: 1; }

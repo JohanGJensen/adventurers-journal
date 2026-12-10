@@ -16,13 +16,12 @@ type Props = {
   size?: number;
 };
 
-/** A number minted on a gilt medallion, its name on a ribbon. A button when it rolls. */
+/** A number on a tile set into the panel, its name above. A button when given onClick. */
 export function Coin({ value, score, ribbon, proficient, onClick, ariaLabel, title, size }: Props) {
   const className = `k-coin ${proficient ? 'proficient' : ''}`;
   const style = size ? ({ '--coin': `${size}px` } as CSSProperties) : undefined;
   const inner = (
     <>
-      <span className="k-coin-face" />
       <span className="k-coin-value">{value}</span>
       {score !== undefined && (
         <span className="k-coin-score">
@@ -30,7 +29,6 @@ export function Coin({ value, score, ribbon, proficient, onClick, ariaLabel, tit
         </span>
       )}
       <span className="k-ribbon">{ribbon}</span>
-      <span className="k-coin-shine" />
     </>
   );
   return (

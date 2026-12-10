@@ -1,14 +1,12 @@
-import type { MouseEvent } from 'react';
 import { knownSpells, type Character } from '../../lib/character';
-import { modeFromEvent, useDice } from '../../lib/dice';
-import { ABILITY_NAMES, fmt } from '../../lib/rules';
+import { ABILITY_NAMES, fmt, type Ability } from '../../lib/rules';
 import { linkTo } from '../../lib/router';
 import type { PlayApi } from '../../hooks/usePlayState';
 import type { InventoryApi } from '../../hooks/useInventory';
 import { useEquipmentInfo, useSpellInfo } from '../../hooks/useSpellInfo';
 import { cachedSpellLevel } from '../../lib/api';
 import { SchoolIcon } from '../SchoolIcon';
-import { Coin, Parchment } from '../kit';
+import { Parchment } from '../kit';
 
 /** "1d6 bludgeoning" → dice and the rest; null when it isn't dice. */
 const parseDamage = (s: string | undefined) => {
@@ -16,70 +14,67 @@ const parseDamage = (s: string | undefined) => {
   return m ? { count: Number(m[1]), sides: Number(m[2]), type: m[3] } : null;
 };
 
-/** The Stats tab: ability tiles with their check and save, skills and senses, actions, and today's spells. */
-export function StatsTab({ c, play, inventory, characterId }: { c: Character; play: PlayApi; inventory: InventoryApi; characterId: number }) {
-  const { roll } = useDice();
-  const r = (label: string, mod: number) => (e: MouseEvent) => roll(label, 20, 1, mod, modeFromEvent(e));
-  const skill = (name: string) => c.skills.find((s) => s.name === name)?.bonus ?? 0;
+/** What Constitution and Dexterity feed into, shown on their cards (Constitution has no skills of its own). */
+const ABILITY_NOTE: Partial<Record<Ability, string>> = {
+  CON: 'No skills. Added to each hit die you spend, and to concentration saves.',
+};
 
+/**
+ * The Stats tab. Each ability is a card with its modifier, its save and the skills that use it, so "a Wisdom
+ * (Perception) check" is found in one place; passive scores sit beside their skills. Then actions and today's spells.
+ * Every number is what to add to your own d20: the app doesn't roll.
+ */
+export function StatsTab({ c, play, inventory, characterId }: { c: Character; play: PlayApi; inventory: InventoryApi; characterId: number }) {
+  const PASSIVE = new Set(['Perception', 'Insight', 'Investigation']);
   return (
     <div className="k-stats">
       <Parchment as="section" gilt corners="top" className="k-card k-abilities" aria-labelledby="k-abilities-h">
-        <h2 id="k-abilities-h" className="k-h2">Abilities <span className="k-h2-hint">click an ability to roll its check · Shift advantage, Alt disadvantage</span></h2>
-        <div className="k-coins">
+        <h2 id="k-abilities-h" className="k-h2">
+          Abilities, saves and skills
+          <span className="k-h2-hint"><span className="k-gem on" aria-hidden="true" /> proficient · add these to your d20</span>
+        </h2>
+        <div className="k-ability-grid">
           {c.abilities.map((a) => {
             const name = ABILITY_NAMES[a.key];
-            const parts = [
-              a.fromBackground ? `${fmt(a.fromBackground)} background` : '',
-              a.fromLevels ? `${fmt(a.fromLevels)} levels` : '',
-            ].filter(Boolean);
+            const parts = [a.fromBackground ? `${fmt(a.fromBackground)} background` : '', a.fromLevels ? `${fmt(a.fromLevels)} levels` : ''].filter(Boolean);
+            const skills = c.skills.filter((s) => s.ability === a.key);
+            const note = ABILITY_NOTE[a.key];
             return (
-              <div className="k-ability" key={a.key}>
-                <Coin
-                  value={fmt(a.mod)}
-                  score={a.score}
-                  ribbon={name}
-                  proficient={a.saveProf}
-                  onClick={r(`${name} check`, a.mod)}
-                  ariaLabel={`Roll a ${name} check, ${fmt(a.mod)}`}
-                  title={`${name} ${a.score} · base ${a.base}${parts.length ? ` ${parts.join(' ')}` : ''}`}
-                />
-                <span className="k-base" aria-label={`Base score ${a.base}${parts.length ? `, ${parts.join(', ')}` : ''}`}>
-                  Base <b>{a.base}</b>
-                  {parts.length > 0 && <small> {parts.join(' ')}</small>}
-                </span>
-                <span className="k-rolls">
-                  <button onClick={r(`${name} check`, a.mod)} aria-label={`${name} check ${fmt(a.mod)}`}>Check <b>{fmt(a.mod)}</b></button>
-                  <button className={a.saveProf ? 'pr' : ''} onClick={r(`${name} save`, a.save)} aria-label={`${name} save ${fmt(a.save)}${a.saveProf ? ', proficient' : ''}`}>
-                    Save <b>{fmt(a.save)}</b>
-                  </button>
-                </span>
-              </div>
+              <article className="k-ability-card" key={a.key} aria-label={name}>
+                <div className="k-ability-head">
+                  <span className="k-medal" title={`${name} ${a.score}: base ${a.base}${parts.length ? `, ${parts.join(', ')}` : ''}`} aria-label={`${name} modifier ${fmt(a.mod)}`}>
+                    {fmt(a.mod)}
+                  </span>
+                  <span className="k-ability-name">
+                    <strong>{name}</strong>
+                    <small>score {a.score}{parts.length > 0 && <> · base {a.base}</>}</small>
+                  </span>
+                  <span className={`k-save ${a.saveProf ? 'pr' : ''}`} aria-label={`${name} save ${fmt(a.save)}${a.saveProf ? ', proficient' : ''}`}>
+                    <span className={`k-gem ${a.saveProf ? 'on' : ''}`} aria-hidden="true" />
+                    <span className="k-vl">Save</span>
+                    <b>{fmt(a.save)}</b>
+                  </span>
+                </div>
+                {skills.length > 0 && (
+                  <ul className="k-skill-list">
+                    {skills.map((s) => (
+                      <li key={s.name} title={s.source ? `Proficient (${s.source})` : undefined}>
+                        <span className={`k-gem ${s.proficient ? 'on' : ''}`} aria-label={s.proficient ? 'proficient' : undefined} role={s.proficient ? 'img' : undefined} />
+                        <span className="k-skill-name">
+                          {s.name}
+                          {PASSIVE.has(s.name) && <small className="k-passive">passive {10 + s.bonus}</small>}
+                        </span>
+                        <b className={s.proficient ? 'pr' : ''}>{fmt(s.bonus)}</b>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+                {note && <p className="k-ability-note">{note}</p>}
+              </article>
             );
           })}
         </div>
         {c.features.some((f) => f.name === 'Gnome Cunning') && <p className="k-hint">Gnome Cunning: advantage on Intelligence, Wisdom and Charisma saves against magic.</p>}
-      </Parchment>
-
-      <Parchment as="section" gilt className="k-card" aria-labelledby="k-skills-h">
-        <h2 id="k-skills-h" className="k-h2">Skills</h2>
-        <ul className="k-rows">
-          {c.skills.map((s) => (
-            <li key={s.name}>
-              <button className="k-row" title={s.source ? `Proficient (${s.source})` : undefined} onClick={r(s.name, s.bonus)}>
-                <span className={`k-gem ${s.proficient ? 'on' : ''}`} aria-label={s.proficient ? 'proficient' : undefined} role={s.proficient ? 'img' : undefined} />
-                <span className="k-row-name">{s.name} <small>{s.ability}</small></span>
-                <span className="k-row-val">{fmt(s.bonus)}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-        <h3 className="k-h3">Senses</h3>
-        <dl className="k-senses">
-          <div><dt>Passive Perception</dt><dd>{10 + skill('Perception')}</dd></div>
-          <div><dt>Passive Insight</dt><dd>{10 + skill('Insight')}</dd></div>
-          <div><dt>Passive Investigation</dt><dd>{10 + skill('Investigation')}</dd></div>
-        </dl>
       </Parchment>
 
       <div className="k-stack">
@@ -92,7 +87,6 @@ export function StatsTab({ c, play, inventory, characterId }: { c: Character; pl
 
 /** Equipped weapons (attack and damage) and an unarmed strike. Proficiency with the weapon is assumed. */
 function Actions({ c, inventory }: { c: Character; inventory: InventoryApi }) {
-  const { roll } = useDice();
   const equipped = inventory.inv.items.filter((i) => i.equipped && i.qty > 0);
   const info = useEquipmentInfo(equipped.map((i) => i.name));
   const weapons = equipped
@@ -103,36 +97,36 @@ function Actions({ c, inventory }: { c: Character; inventory: InventoryApi }) {
   return (
     <Parchment as="section" gilt className="k-card" aria-labelledby="k-actions-h">
       <h2 id="k-actions-h" className="k-h2">Actions</h2>
-      <ul className="k-rows">
-        {weapons.map(({ item, stats }) => {
-          const props = stats?.properties ?? [];
-          const ranged = props.some((p) => /ammunition/i.test(p));
-          const finesse = props.some((p) => /finesse/i.test(p));
-          const abil = ranged ? c.mods.DEX : finesse ? Math.max(c.mods.STR, c.mods.DEX) : c.mods.STR;
-          const attack = abil + c.profBonus;
-          const dmg = parseDamage(stats?.damage)!;
-          return (
-            <li key={item.id} className="k-action">
-              <span className="k-row-name">
-                <strong>{item.name}</strong> <small>{dmg.type}{props.length ? ` · ${props.join(', ')}` : ''}</small>
-              </span>
-              <button className="btn ghost small" onClick={(e) => roll(`${item.name} attack`, 20, 1, attack, modeFromEvent(e))} aria-label={`${item.name} attack roll ${fmt(attack)}`}>
-                {fmt(attack)}
-              </button>
-              <button className="btn small" onClick={() => roll(`${item.name} damage`, dmg.sides, dmg.count, abil)}>
-                {dmg.count}d{dmg.sides}{abil ? fmt(abil) : ''}
-              </button>
-            </li>
-          );
-        })}
-        <li className="k-action">
-          <span className="k-row-name"><strong>Unarmed strike</strong> <small>bludgeoning</small></span>
-          <button className="btn ghost small" onClick={(e) => roll('Unarmed strike', 20, 1, c.mods.STR + c.profBonus, modeFromEvent(e))} aria-label={`Unarmed strike attack roll ${fmt(c.mods.STR + c.profBonus)}`}>
-            {fmt(c.mods.STR + c.profBonus)}
-          </button>
-          <span className="k-action-flat">{Math.max(1, unarmed)} damage</span>
-        </li>
-      </ul>
+      <div className="k-table-wrap">
+        <table className="k-actions">
+          <thead>
+            <tr><th scope="col">Attack</th><th scope="col" className="num">To hit</th><th scope="col">Damage</th><th scope="col">Notes</th></tr>
+          </thead>
+          <tbody>
+            {weapons.map(({ item, stats }) => {
+              const props = stats?.properties ?? [];
+              const ranged = props.some((p) => /ammunition/i.test(p));
+              const finesse = props.some((p) => /finesse/i.test(p));
+              const abil = ranged ? c.mods.DEX : finesse ? Math.max(c.mods.STR, c.mods.DEX) : c.mods.STR;
+              const dmg = parseDamage(stats?.damage)!;
+              return (
+                <tr key={item.id}>
+                  <th scope="row">{item.name}</th>
+                  <td className="num hit">{fmt(abil + c.profBonus)}</td>
+                  <td className="dmg">{dmg.count}d{dmg.sides}{abil ? ` ${fmt(abil)}` : ''}</td>
+                  <td className="note">{[dmg.type, ...props].filter(Boolean).join(' · ')}</td>
+                </tr>
+              );
+            })}
+            <tr>
+              <th scope="row">Unarmed strike</th>
+              <td className="num hit">{fmt(c.mods.STR + c.profBonus)}</td>
+              <td className="dmg">{Math.max(1, unarmed)}</td>
+              <td className="note">bludgeoning</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
       {weapons.length === 0 && <p className="k-hint">Equip a weapon under Inventory to see its attack here.</p>}
     </Parchment>
   );
@@ -140,7 +134,6 @@ function Actions({ c, inventory }: { c: Character; inventory: InventoryApi }) {
 
 /** Spell save DC and spell attack, then the spells ready today as chips that open the Spells tab. */
 function TodaysSpells({ c, play, characterId }: { c: Character; play: PlayApi; characterId: number }) {
-  const { roll } = useDice();
   const names = knownSpells(c, play.state).map((s) => s.name);
   const info = useSpellInfo(names);
   const spells = knownSpells(c, play.state, (n) => info.get(n)?.level ?? cachedSpellLevel(c.classKey, n));
@@ -163,12 +156,10 @@ function TodaysSpells({ c, play, characterId }: { c: Character; play: PlayApi; c
     <Parchment as="section" gilt className="k-card" aria-labelledby="k-today-h">
       <h2 id="k-today-h" className="k-h2">Today’s spells</h2>
       {caster && (
-        <div className="k-casting-row k-today-numbers">
-          <div className="k-box"><span className="k-vl">Save DC</span><span className="k-box-n">{c.spellSaveDC}</span></div>
-          <button className="k-box k-box-btn" onClick={(e) => roll('Spell attack', 20, 1, c.spellAttack, modeFromEvent(e))} aria-label={`Roll a spell attack, ${fmt(c.spellAttack)}`}>
-            <span className="k-vl">Spell attack</span><span className="k-box-n">{fmt(c.spellAttack)}</span>
-          </button>
-          <div className="k-box"><span className="k-vl">Ability</span><span className="k-box-n">{c.spellAbility}</span></div>
+        <div className="k-tiles k-today-numbers">
+          <div className="k-stat mine"><span className="k-vl">Save DC</span><b>{c.spellSaveDC}</b></div>
+          <div className="k-stat"><span className="k-vl">Spell attack</span><b>{fmt(c.spellAttack)}</b></div>
+          <div className="k-stat"><span className="k-vl">Ability</span><b>{c.spellAbility}</b></div>
         </div>
       )}
       {cantrips.length > 0 && (

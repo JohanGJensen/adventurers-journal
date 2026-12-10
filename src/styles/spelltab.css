@@ -1,9 +1,10 @@
 /* ---------- Spells tab: casting header, the deck of cards, the list, and the cast effect ---------- */
 .k-spells { display: grid; gap: 18px; }
-.k-casting-row { display: flex; flex-wrap: wrap; gap: 12px; align-items: start; }
-.k-box-btn { cursor: pointer; font-family: inherit; color: inherit; text-align: left; }
-.k-box-btn:hover { border-color: var(--gilt); }
-.k-casting-tools { flex: 1 1 320px; display: grid; gap: 10px; align-content: center; }
+.k-casting-row { display: grid; gap: var(--s-4); }
+/* The casting numbers: the combat strip's tiles, in one row. */
+.k-casting-tiles .k-stat b small { font: 600 15px Cinzel, serif; color: var(--muted); }
+.k-casting-tools { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; }
+.k-casting-tools .k-search { flex: 1 1 280px; }
 .k-seg { display: inline-flex; justify-self: start; border: 1px solid var(--line); border-radius: 999px; padding: 3px; background: var(--bg-2); }
 .k-seg button { min-height: 34px; padding: 0 16px; border: 0; border-radius: 999px; background: none; color: var(--muted); font: 400 16px 'IM Fell English SC', serif; letter-spacing: .04em; }
 .k-seg button[aria-pressed='true'] { background: var(--accent); color: #f3eee1; }

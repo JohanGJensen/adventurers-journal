@@ -30,3 +30,10 @@
 .dialog h2 { color: var(--accent); margin: 0; }
 .dialog p { margin: 0; }
 
+
+/* Level-up hit points: the die rolled at the table, typed in beside "Take the average". */
+.choice-roll { grid-template-columns: 1fr auto; align-items: center; column-gap: 12px; }
+.choice-roll label { display: grid; gap: 4px; }
+.choice-roll input { width: 72px; min-height: 40px; box-sizing: border-box; padding: 0 8px; border-radius: 8px; border: 1px solid var(--line); background: var(--sunk); color: var(--ink); font: 600 17px Cinzel, serif; text-align: center; }
+.choice-roll input[aria-invalid="true"] { border-color: var(--hp); box-shadow: 0 0 0 1px var(--hp); }
+.choice-roll .choice-roll-sum { grid-column: 1 / -1; }

@@ -81,7 +81,6 @@ button.k-seal:hover { transform: scale(1.06); }
   transition: transform var(--dur-fast), box-shadow var(--dur-fast), border-color var(--dur-fast);
 }
 button.k-coin { cursor: pointer; }
-.k-coin-face, .k-coin-shine { display: none; }
 .k-ribbon { order: -1; font: 600 10px/1.2 Cinzel, serif; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
 .k-coin-value { font: 700 calc(var(--coin, 132px) * .25)/1.05 Cinzel, serif; font-variant-numeric: tabular-nums; color: var(--ink); }
 .k-coin-score { display: inline-block; min-width: 34px; padding: 1px 8px; margin-top: 4px; border: 1px solid var(--line); border-radius: 999px; background: var(--card); text-align: center; }
@@ -155,4 +154,11 @@ button.k-coin:active { transform: scale(.97); }
 }
 
 /* Keyboard focus on the kit's controls: a gilt ring, the same everywhere. */
-:is(.k-coin, button.k-seal, .k-seal-toggle, .k-step, .k-x, .k-chip, .k-rolls button, .k-seg button):focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+:is(.k-coin, button.k-seal, .k-seal-toggle, .k-step, .k-x, .k-chip, .k-seg button):focus-visible { outline: 2px solid var(--gilt); outline-offset: 2px; }
+
+/* A die rolled at the table, typed in (DieInput): label, the face, an optional modifier, then the action. */
+.k-die-input { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.k-die-input label { font: 400 15px 'EB Garamond', serif; color: var(--muted); }
+.k-die-input input { width: 60px; min-height: 34px; box-sizing: border-box; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); box-shadow: inset 0 1px 3px rgb(0 0 0 / 14%); color: var(--ink); font: 600 16px Cinzel, serif; text-align: center; }
+.k-die-input input[aria-invalid='true'] { border-color: var(--hp); box-shadow: 0 0 0 1px var(--hp); }
+.k-die-input small { font: 600 13px Cinzel, serif; color: var(--muted); }

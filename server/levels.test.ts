@@ -35,6 +35,14 @@ describe('level-up', () => {
     expect(list[0].subtitle).toContain('Druid 3');
   });
 
+  test('a hit die rolled at the table and typed in counts as the level’s HP', async () => {
+    const { call } = setup();
+    const r = await call('POST', '/characters/1/levels', { choice: { level: 2, hp: { method: 'roll', die: 3 }, features: [] } });
+    expect(r.status).toBe(200);
+    expect(r.body.play.state.hp).toBe(15); // 10 + 3 + 2
+    expect(r.body.character.levels[0].hp).toEqual({ method: 'roll', die: 3 });
+  });
+
   test('wrong level, bad HP die and bad ASI totals are 400', async () => {
     const { levelUp, call } = setup();
     expect((await levelUp(3)).status).toBe(400);

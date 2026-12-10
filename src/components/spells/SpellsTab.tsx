@@ -3,7 +3,6 @@ import type { Character } from '../../lib/character';
 import type { SpellEntry } from '../../data/supplement';
 import type { PlayApi } from '../../hooks/usePlayState';
 import { useSpellbook, type Spellbook } from '../../hooks/useSpellbook';
-import { useDice } from '../../lib/dice';
 import { fmt } from '../../lib/rules';
 import { SchoolIcon } from '../SchoolIcon';
 import { Glyph, Parchment, Pips, WaxSeal } from '../kit';
@@ -24,7 +23,6 @@ const viewKey = (id: number) => `aj.spellView.${id}`;
 /** The Spells tab: the casting numbers and filters, then today's spells as a deck of cards or as a list. */
 export function SpellsTab({ c, play, characterId, onOpen, onBrowse }: { c: Character; play: PlayApi; characterId: number; onOpen: (name: string) => void; onBrowse: () => void }) {
   const book = useSpellbook(c, play);
-  const { roll } = useDice();
   const { state } = play;
   const [view, setView] = useState<View>(() => (localStorage.getItem(viewKey(characterId)) === 'list' ? 'list' : 'deck'));
   const [filters, setFilters] = useState<Set<Filter>>(new Set());
@@ -56,20 +54,22 @@ export function SpellsTab({ c, play, characterId, onOpen, onBrowse }: { c: Chara
       <Parchment as="section" gilt corners="top" className="k-card k-casting" aria-labelledby="k-casting-h">
         <h2 id="k-casting-h" className="k-h2">{book.caster ? 'Spellcasting' : 'Spells'}</h2>
         <div className="k-casting-row">
-          {book.caster && (
-            <>
-              <div className="k-box"><span className="k-vl">Ability</span><span className="k-box-n">{c.spellAbility}</span></div>
-              <div className="k-box"><span className="k-vl">Save DC</span><span className="k-box-n">{c.spellSaveDC}</span></div>
-              <button className="k-box k-box-btn" onClick={() => roll('Spell attack', 20, 1, c.spellAttack)} aria-label={`Roll a spell attack, ${fmt(c.spellAttack)}`}>
-                <span className="k-vl">Spell attack</span><span className="k-box-n">{fmt(c.spellAttack)}</span>
-              </button>
-            </>
-          )}
-          {c.cantripCap > 0 && (
-            <div className="k-box"><span className="k-vl">Cantrips</span><span className="k-box-n">{state.chosenCantrips.length}<small> / {c.cantripCap}</small></span></div>
-          )}
-          {c.preparedCap > 0 && (
-            <div className="k-box"><span className="k-vl">Prepared</span><span className="k-box-n">{state.prepared.length}<small> / {c.preparedCap}</small></span></div>
+          {(book.caster || c.cantripCap > 0 || c.preparedCap > 0) && (
+            <div className="k-tiles k-casting-tiles">
+              {book.caster && (
+                <>
+                  <div className="k-stat mine"><span className="k-vl">Save DC</span><b>{c.spellSaveDC}</b></div>
+                  <div className="k-stat"><span className="k-vl">Spell attack</span><b>{fmt(c.spellAttack)}</b></div>
+                  <div className="k-stat"><span className="k-vl">Ability</span><b>{c.spellAbility}</b></div>
+                </>
+              )}
+              {c.cantripCap > 0 && (
+                <div className="k-stat"><span className="k-vl">Cantrips</span><b>{state.chosenCantrips.length}<small> / {c.cantripCap}</small></b></div>
+              )}
+              {c.preparedCap > 0 && (
+                <div className="k-stat"><span className="k-vl">Prepared</span><b>{state.prepared.length}<small> / {c.preparedCap}</small></b></div>
+              )}
+            </div>
           )}
           <div className="k-casting-tools">
             <div className="k-seg" role="group" aria-label="Show spells as">
