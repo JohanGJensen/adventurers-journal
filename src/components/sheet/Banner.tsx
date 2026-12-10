@@ -167,7 +167,21 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <span className="k-conc" key={state.concentration}>
                 <WaxSeal colour="blue" stamp>C</WaxSeal>
                 <span>Concentrating: <strong>{state.concentration}</strong></span>
-                <button className="btn ghost small" onClick={() => roll('Concentration (CON save)', 20, 1, c.abilities[2].save)}>CON save</button>
+                <button
+                  className="btn ghost small"
+                  title={play.concentrationSave ? 'A hit calls for this save to keep concentrating' : undefined}
+                  onClick={() => {
+                    roll(play.concentrationSave ? `Concentration (CON save DC ${play.concentrationSave})` : 'Concentration (CON save)', 20, 1, c.abilities[2].save);
+                    play.resolveConcentrationSave();
+                  }}
+                >
+                  {play.concentrationSave ? <>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</> : 'CON save'}
+                </button>
+                {play.concentrationSave && (
+                  <button className="btn ghost small" onClick={play.resolveConcentrationSave} title="Rolled at the table and kept concentrating">
+                    Made it
+                  </button>
+                )}
                 <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}><Glyph name="close" /></button>
               </span>
             )}

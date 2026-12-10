@@ -33,6 +33,49 @@ export const freshPlayState = (c: StateBasis): PlayState => ({
   inspiration: false,
 });
 
+/** The Constitution save DC to keep concentration after taking `damage`: half of it, at least 10 and at most 30. */
+export const concentrationDc = (damage: number) => Math.min(30, Math.max(10, Math.floor(damage / 2)));
+
+export interface DamageOutcome {
+  patch: Pick<PlayState, 'hp' | 'tempHp' | 'conditions' | 'concentration' | 'deathSaves'>;
+  /** Damage that got past temp HP. */
+  taken: number;
+  /** The CON save DC to keep concentrating, when concentration survives the hit; otherwise null. */
+  saveDc: number | null;
+  /** Massive damage: what is left after reaching 0 HP is at least the HP maximum, so the character dies outright. */
+  killed: boolean;
+}
+
+/**
+ * 5e damage. Temp HP soaks first, but damage it soaks is still damage taken: it calls for a concentration save
+ * (DC from the whole hit) and, at 0 HP, is a death-save failure. Dropping to 0 HP knocks you Unconscious, which
+ * ends concentration. A stable character who takes damage starts making death saves again. Damage left over after
+ * reaching 0 HP that is at least the HP maximum kills outright (three failures).
+ */
+export function applyDamage(s: PlayState, amount: number, maxHp: number): DamageOutcome {
+  const n = Math.max(0, Math.floor(amount) || 0);
+  const fromTemp = Math.min(s.tempHp, n);
+  const taken = n - fromTemp;
+  const hp = Math.max(0, s.hp - taken);
+  const down = hp === 0;
+  const killed = down && taken - s.hp >= maxHp;
+  const hitAtZero = s.hp === 0 && n > 0;
+  const deathSaves = killed
+    ? { success: 0, fail: 3 }
+    : hitAtZero
+      ? { success: s.deathSaves.success >= 3 ? 0 : s.deathSaves.success, fail: Math.min(3, s.deathSaves.fail + 1) }
+      : s.deathSaves;
+  const patch: DamageOutcome['patch'] = {
+    hp,
+    tempHp: s.tempHp - fromTemp,
+    conditions: down && !s.conditions.includes('Unconscious') ? [...s.conditions, 'Unconscious'] : s.conditions,
+    concentration: down ? null : s.concentration,
+    deathSaves,
+  };
+  const saveDc = !down && s.concentration && n > 0 ? concentrationDc(n) : null;
+  return { patch, taken, saveDc, killed };
+}
+
 /** Sizes `slotsUsed` to the current slot table (it changes when the level does), clamping each entry. */
 export const fitSlots = (used: number[], slots: number[]) => slots.map((max, i) => Math.min(max, used[i] ?? 0));
 

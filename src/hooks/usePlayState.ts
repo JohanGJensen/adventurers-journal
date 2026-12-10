@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../lib/character';
 import { api } from '../lib/client';
 import { toast } from '../lib/toast';
-import { freshPlayState } from '../shared/state';
+import { applyDamage, freshPlayState } from '../shared/state';
 import type { EventIn, PlayState } from '../shared/types';
 
 export type { PlayState } from '../shared/types';
@@ -32,8 +32,12 @@ export function usePlayState(c: Character, characterId: number) {
   const again = useRef(false);
   /** Failed saves in a row; the retry waits longer each time and the error toast shows only on the first. */
   const failures = useRef(0);
+  /** CON save DCs that hits called for while concentrating, oldest first (one save per hit). Not saved: a roll,
+      a dismiss, a reload or concentration ending clears them. */
+  const [concentrationSaves, setConcentrationSaves] = useState<number[]>([]);
 
   const adopt = useCallback((s: PlayState, v: number) => {
+    setConcentrationSaves([]);
     cur.current = s;
     version.current = v;
     setState(s);
@@ -143,23 +147,31 @@ export function usePlayState(c: Character, characterId: number) {
     setState(after);
     const e = typeof describe === 'function' ? describe(before, after) : describe;
     if (e) pending.current.push(e);
+    if (!after.concentration || after.concentration !== before.concentration) setConcentrationSaves([]);
     dirty.current = true;
     setRev((r) => r + 1);
   }, []);
 
-  const damage = (n: number) =>
+  const damage = (n: number) => {
+    let dc: number | null = null;
+    let killed = false;
     update(
       (s) => {
-        const fromTemp = Math.min(s.tempHp, n);
-        const hp = Math.max(0, s.hp - (n - fromTemp));
-        return { tempHp: s.tempHp - fromTemp, hp, conditions: hp === 0 && !s.conditions.includes('Unconscious') ? [...s.conditions, 'Unconscious'] : s.conditions };
+        const r = applyDamage(s, n, c.hitPoints);
+        dc = r.saveDc;
+        killed = r.killed;
+        return r.patch;
       },
       (a, b) => ({
         type: 'damage',
-        summary: `Took ${n} damage (${a.hp} → ${b.hp}${a.tempHp !== b.tempHp ? `, temp ${a.tempHp} → ${b.tempHp}` : ''})`,
+        summary: `Took ${n} damage (${a.hp} → ${b.hp}${a.tempHp !== b.tempHp ? `, temp ${a.tempHp} → ${b.tempHp}` : ''})${
+          a.concentration && !b.concentration ? `, lost concentration on ${a.concentration}` : ''
+        }${killed ? ', massive damage: killed outright' : b.deathSaves.fail > a.deathSaves.fail ? `, death save failure ${b.deathSaves.fail}/3` : ''}${dc ? `, CON save DC ${dc}` : ''}`,
         data: { amount: n, before: { hp: a.hp, tempHp: a.tempHp }, after: { hp: b.hp, tempHp: b.tempHp } },
       }),
     );
+    if (dc !== null) setConcentrationSaves((q) => [...q, dc as number]);
+  };
 
   const heal = (n: number) =>
     update(
@@ -309,7 +321,8 @@ export function usePlayState(c: Character, characterId: number) {
   };
 
   return {
-    state, ready, update, damage, heal, setTemp, useSlot, restoreSlot, toggleCondition, toggleInspiration, longRest, reset,
+    state, ready, concentrationSave: concentrationSaves[0] ?? null, concentrationSavesPending: concentrationSaves.length,
+    resolveConcentrationSave: () => setConcentrationSaves((q) => q.slice(1)), update, damage, heal, setTemp, useSlot, restoreSlot, toggleCondition, toggleInspiration, longRest, reset,
     toggleCantrip, togglePrepared, useWildShape: () => wildShape(1), restoreWildShape: () => wildShape(-1),
     setVariant, useResource: (key: string) => resource(key, 1), restoreResource: (key: string) => resource(key, -1), shortRest,
     settle, replace,
