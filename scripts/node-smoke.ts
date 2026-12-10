@@ -1,10 +1,11 @@
 // Runs the bundled server code on Node (Electron's own Node via `bun run check`), to check
 // that what the desktop app ships works: migrations embedded as text, node:sqlite, the API, backups.
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
+import { mkdtempSync, readdirSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { APP_ORIGIN, createApp } from '../server/app';
+import { writeAutoBackup } from '../server/autoBackup';
 import { backup } from '../server/backup';
 import { openDb } from '../server/db';
 import { seedIfEmpty } from '../server/seed';
@@ -46,6 +47,11 @@ try {
   const copy = openDb(out);
   assert.equal((copy.query('SELECT name FROM characters').get() as { name: string }).name, 'Faelan Mosswalker');
   copy.close();
+  // The launch-time rolling backup works on node:sqlite too, and keeps only the newest.
+  const auto = join(dir, 'auto-backups');
+  writeAutoBackup(db, auto, new Date(2026, 0, 1), 1);
+  const kept = writeAutoBackup(db, auto, new Date(2026, 0, 2), 1);
+  assert.deepEqual(readdirSync(auto), [basename(kept)]);
 } finally {
   rmSync(dir, { recursive: true, force: true });
 }

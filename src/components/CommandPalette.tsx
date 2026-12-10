@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { api } from '../lib/client';
 import { buildCharacter, knownSpells, type Character } from '../lib/character';
-import { makeRoll, type Roll, type RollMode } from '../lib/dice';
+import { rollFor, type Roll, type RollMode } from '../lib/dice';
 import { navigate, useRoute } from '../lib/router';
 import { ABILITY_NAMES, fmt } from '../lib/rules';
 import { hasTool } from '../data/tools';
@@ -18,7 +18,7 @@ type Hit = {
   hint?: string;
   right?: string;
   icon?: string | null;
-  run: (mode: RollMode) => void | Roll;
+  run: (mode: RollMode) => void | { roll: Roll; staged: boolean };
 };
 
 /** "2d6+3", "d20", "4d6 - 1" → a roll; null if it isn't dice. */
@@ -114,6 +114,8 @@ export function CommandPalette() {
   };
 
   const hits = useMemo<Hit[]>(() => {
+    // Through the sheet's dice (tray, stage, history) when it's open, else straight to the history.
+    const roll = (label: string, sides: number, count: number, mod: number, mode: RollMode) => rollFor(charId, label, sides, count, mod, mode);
     const t = q.trim().toLowerCase();
     const out: (Hit & { s: number })[] = [];
     const add = (h: Hit, base = 0) => {
@@ -123,17 +125,17 @@ export function CommandPalette() {
     const dice = parseDice(q);
     if (dice) {
       const expr = `${dice.count}d${dice.sides}${dice.mod ? (dice.mod > 0 ? `+${dice.mod}` : dice.mod) : ''}`;
-      out.push({ id: 'dice', group: 'Roll', label: `Roll ${expr}`, right: '↵', s: 10, run: (m) => makeRoll(expr, dice.sides, dice.count, dice.mod, dice.sides === 20 && dice.count === 1 ? m : 'normal') });
+      out.push({ id: 'dice', group: 'Roll', label: `Roll ${expr}`, right: '↵', s: 10, run: (m) => roll(expr, dice.sides, dice.count, dice.mod, dice.sides === 20 && dice.count === 1 ? m : 'normal') });
     }
     if (ci && t) {
       const { c, play, dto, notes } = ci;
       for (const a of c.abilities) {
-        add({ id: `chk-${a.key}`, group: 'Roll', label: `${ABILITY_NAMES[a.key]} check`, right: fmt(a.mod), run: (m) => makeRoll(`${ABILITY_NAMES[a.key]} check`, 20, 1, a.mod, m) }, 1);
-        add({ id: `sv-${a.key}`, group: 'Roll', label: `${ABILITY_NAMES[a.key]} save`, right: fmt(a.save), hint: a.saveProf ? 'proficient' : undefined, run: (m) => makeRoll(`${ABILITY_NAMES[a.key]} save`, 20, 1, a.save, m) }, 1);
+        add({ id: `chk-${a.key}`, group: 'Roll', label: `${ABILITY_NAMES[a.key]} check`, right: fmt(a.mod), run: (m) => roll(`${ABILITY_NAMES[a.key]} check`, 20, 1, a.mod, m) }, 1);
+        add({ id: `sv-${a.key}`, group: 'Roll', label: `${ABILITY_NAMES[a.key]} save`, right: fmt(a.save), hint: a.saveProf ? 'proficient' : undefined, run: (m) => roll(`${ABILITY_NAMES[a.key]} save`, 20, 1, a.save, m) }, 1);
       }
       for (const s of c.skills)
-        add({ id: `sk-${s.name}`, group: 'Roll', label: s.name, hint: `${ABILITY_NAMES[s.ability]}${s.proficient ? ', trained' : ''}`, right: fmt(s.bonus), run: (m) => makeRoll(`${s.name} check`, 20, 1, s.bonus, m) }, 1);
-      add({ id: 'init', group: 'Roll', label: 'Initiative', right: fmt(c.initiative), run: (m) => makeRoll('Initiative', 20, 1, c.initiative, m) }, 1);
+        add({ id: `sk-${s.name}`, group: 'Roll', label: s.name, hint: `${ABILITY_NAMES[s.ability]}${s.proficient ? ', trained' : ''}`, right: fmt(s.bonus), run: (m) => roll(`${s.name} check`, 20, 1, s.bonus, m) }, 1);
+      add({ id: 'init', group: 'Roll', label: 'Initiative', right: fmt(c.initiative), run: (m) => roll('Initiative', 20, 1, c.initiative, m) }, 1);
       for (const s of knownSpells(c, play))
         add({ id: `sp-${s.name}`, group: 'Spells', label: s.name, hint: s.level ? `level ${s.level}` : 'cantrip', run: go(`/c/${dto.id}/spells`) });
       for (const n of notes) add({ id: `n-${n.id}`, group: 'Notes', label: n.title, hint: n.kind, icon: fallbackImage(n), run: go(`/c/${dto.id}/notes?note=${n.id}`) });
@@ -159,7 +161,10 @@ export function CommandPalette() {
 
   const run = (h: Hit, mode: RollMode) => {
     const r = h.run(mode);
-    if (r) setLast(r);
+    if (!r) return;
+    // The dice stage sits under the palette: step aside so the roll can be seen.
+    if (r.staged) close();
+    else setLast(r.roll);
   };
   const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'Escape') {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react';
 import { api } from './client';
 
 export type RollMode = 'normal' | 'advantage' | 'disadvantage';
@@ -83,6 +83,35 @@ function readCinematic(): boolean {
 
 const DiceContext = createContext<DiceApi | null>(null);
 
+/** Writes a roll to the character's history log. */
+function recordRoll(characterId: number, r: Roll) {
+  const { id: _, ...data } = r;
+  void api('POST', `/characters/${characterId}/events`, { type: 'roll', summary: rollSummary(r), data });
+}
+
+/** The mounted DiceProvider, for code outside its tree (the command palette). */
+let mounted: { characterId?: number; roll: DiceApi['roll']; cinematic: boolean } | null = null;
+
+/**
+ * Rolls from outside a DiceProvider's tree, as the dice tray would: through the provider for `characterId`
+ * when one is mounted (tray log, dice stage, history), else straight to that character's history.
+ * `staged` says the roll is showing on the dice stage.
+ */
+export function rollFor(
+  characterId: number | null,
+  label: string,
+  sides: number,
+  count = 1,
+  modifier = 0,
+  mode: RollMode = 'normal',
+): { roll: Roll; staged: boolean } {
+  if (mounted && mounted.characterId === (characterId ?? undefined))
+    return { roll: mounted.roll(label, sides, count, modifier, mode), staged: mounted.cinematic };
+  const r = makeRoll(label, sides, count, modifier, mode);
+  if (characterId !== null) recordRoll(characterId, r);
+  return { roll: r, staged: false };
+}
+
 /** `characterId` (when set) gets every roll written to its history log. */
 export function DiceProvider({ children, characterId }: { children: ReactNode; characterId?: number }) {
   const [log, setLog] = useState<Roll[]>([]);
@@ -95,14 +124,18 @@ export function DiceProvider({ children, characterId }: { children: ReactNode; c
       const r = makeRoll(label, sides, count, modifier, mode);
       setLog((l) => [r, ...l].slice(0, 20));
       if (cinematic) setActive(r);
-      if (characterId !== undefined) {
-        const { id: _, ...data } = r;
-        void api('POST', `/characters/${characterId}/events`, { type: 'roll', summary: rollSummary(r), data });
-      }
+      if (characterId !== undefined) recordRoll(characterId, r);
       return r;
     },
     [cinematic, characterId],
   );
+  useEffect(() => {
+    const me = { characterId, roll, cinematic };
+    mounted = me;
+    return () => {
+      if (mounted === me) mounted = null;
+    };
+  }, [characterId, roll, cinematic]);
   const clear = useCallback(() => setLog([]), []);
   const dismiss = useCallback(() => setActive(null), []);
   const setCinematic = useCallback((on: boolean) => {

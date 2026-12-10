@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react';
 import { fetchClassSpellList, type ClassSpell } from '../lib/api';
 import { api } from '../lib/client';
 import { linkTo, navigate } from '../lib/router';
@@ -43,6 +43,9 @@ function clean(d: Draft): Draft {
   };
 }
 
+/** Two drafts that save the same are the same: blank rows the player added don't count as changes. */
+const sameDraft = (a: Draft, b: Draft) => JSON.stringify(clean(a)) === JSON.stringify(clean(b));
+
 const replaceAt = <T,>(list: T[], i: number, item: T) => list.map((x, j) => (j === i ? item : x));
 const removeAt = <T,>(list: T[], i: number) => list.filter((_, j) => j !== i);
 
@@ -53,17 +56,27 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
   const [usedBy, setUsedBy] = useState<string[]>([]);
   const [spells, setSpells] = useState<ClassSpell[]>([]);
   const [saving, setSaving] = useState(false);
+  /** The subclass as last loaded or saved; the draft is dirty when it differs. */
+  const [saved, setSaved] = useState<Draft | null>(null);
+  /** Set once a new subclass is first saved (Ctrl+S), so later saves update it rather than create another. */
+  const [savedId, setSavedId] = useState<number | null>(id === 'new' ? null : id);
+  /** Where the player asked to go with unsaved changes; shows the discard dialog. */
+  const [leaving, setLeaving] = useState<string | null>(null);
 
   useEffect(() => {
+    const load = (d: Draft) => {
+      setDraft(d);
+      setSaved(d);
+    };
     if (id === 'new') {
       const classKey = query.get('class') && CLASSES[query.get('class')!] ? query.get('class')! : Object.keys(CLASSES)[0];
-      setDraft(withAllLevels({ classKey, name: '', description: '', levels: [], variants: null }));
+      load(withAllLevels({ classKey, name: '', description: '', levels: [], variants: null }));
       return;
     }
     api<HomebrewSubclass>('GET', `/homebrew/subclasses/${id}`).then((r) => {
       if (!r.data) return toast(`Could not load: ${r.error}`, 'error');
       setUsedBy(r.data.usedBy ?? []);
-      setDraft(withAllLevels(homebrewBody(r.data)));
+      load(withAllLevels(homebrewBody(r.data)));
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id]);
@@ -78,6 +91,33 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
     fetchClassSpellList(classKey).then(setSpells).catch(() => setSpells([]));
   }, [classKey]);
 
+  const dirty = !!draft && !!saved && !sameDraft(draft, saved);
+  const canSave = !!draft && !saving && !!draft.name.trim();
+
+  // Closing or reloading the window with unsaved changes asks first (Electron shows the question, see main.ts).
+  useEffect(() => {
+    if (!dirty) return;
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = '';
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, [dirty]);
+
+  // Ctrl+S / ⌘S saves and stays on the page.
+  const saveRef = useRef<() => void>(() => {});
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+        e.preventDefault();
+        saveRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
   if (!draft) return <Loader size="page" label="Unrolling the scroll" />;
 
   const set = (patch: Partial<Draft>) => setDraft({ ...draft, ...patch });
@@ -89,24 +129,51 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
     navigate(pickId === undefined ? returnTo : `${returnTo}${returnTo.includes('?') ? '&' : '?'}pick=homebrew-${pickId}`);
   };
 
-  const save = async () => {
+  /** Where Cancel goes. */
+  const exit = returnTo ?? '/homebrew';
+
+  /** Saves, then goes to `then`: 'stay' keeps editing, the return path (or nothing) goes back with the subclass picked. */
+  const save = async (then?: string) => {
+    if (!canSave) {
+      if (!draft.name.trim()) toast('Name the subclass before saving it', 'error');
+      return;
+    }
     const body = clean(draft);
     setSaving(true);
     const r =
-      id === 'new'
+      savedId === null
         ? await api<HomebrewSubclass>('POST', '/homebrew/subclasses', body)
-        : await api<HomebrewSubclass>('PUT', `/homebrew/subclasses/${id}`, body);
+        : await api<HomebrewSubclass>('PUT', `/homebrew/subclasses/${savedId}`, body);
     setSaving(false);
     if (r.error !== undefined) return toast(`Could not save: ${r.error}`, 'error');
     toast(`Saved ${r.data.name}`);
-    leave(r.data.id);
+    setSavedId(r.data.id);
+    if (then === 'stay') {
+      // What the server stored is now the clean state; keep whatever was typed while saving.
+      const stored = withAllLevels(homebrewBody(r.data));
+      setSaved(stored);
+      setDraft((cur) => (cur && sameDraft(cur, stored) ? stored : cur));
+    } else if (then === undefined || then === returnTo) leave(r.data.id);
+    else navigate(then);
   };
+  saveRef.current = () => void save('stay');
+
+  /** Goes to `to`, asking first when there are unsaved changes. */
+  const request = (to: string) => (dirty ? setLeaving(to) : navigate(to));
+  const guardedLink = (to: string) => ({
+    ...linkTo(to),
+    onClick(e: MouseEvent<HTMLAnchorElement>) {
+      if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      request(to);
+    },
+  });
 
   return (
     <main className="sheet homebrew-editor">
       <nav className="sheet-nav">
-        <a {...linkTo('/homebrew')}>← Homebrew</a>
-        {returnTo && <a {...linkTo(returnTo)}>Back to level-up</a>}
+        <a {...guardedLink('/homebrew')}>← Homebrew</a>
+        {returnTo && <a {...guardedLink(returnTo)}>Back to level-up</a>}
       </nav>
       <article className="tome tome-page">
         <header className="tome-title">
@@ -167,13 +234,70 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
         />
 
         <footer className="tome-actions">
-          <button className="btn ghost" onClick={() => leave()} disabled={saving}>Cancel</button>
-          <button className="btn" onClick={save} disabled={saving || !draft.name.trim()}>
+          {dirty && <span className="hint tome-unsaved">Unsaved changes · Ctrl+S saves</span>}
+          <button className="btn ghost" onClick={() => request(exit)} disabled={saving}>Cancel</button>
+          <button className="btn" onClick={() => void save()} disabled={!canSave}>
             {saving ? 'Saving…' : returnTo ? 'Save and return to level-up' : 'Save subclass'}
           </button>
         </footer>
       </article>
+      {leaving !== null && (
+        <DiscardDialog
+          name={draft.name.trim() || 'this subclass'}
+          canSave={canSave}
+          onKeep={() => setLeaving(null)}
+          onDiscard={() => {
+            const to = leaving;
+            setLeaving(null);
+            navigate(to);
+          }}
+          onSave={() => {
+            const to = leaving;
+            setLeaving(null);
+            void save(to);
+          }}
+        />
+      )}
     </main>
+  );
+}
+
+/** "Discard changes to …?" — Keep editing (also Esc and the scrim), Discard, or Save and go. */
+function DiscardDialog({ name, canSave, onKeep, onDiscard, onSave }: { name: string; canSave: boolean; onKeep: () => void; onDiscard: () => void; onSave: () => void }) {
+  const keep = useRef<HTMLButtonElement>(null);
+  const onKeepRef = useRef(onKeep);
+  onKeepRef.current = onKeep;
+  useEffect(() => {
+    const back = document.activeElement as HTMLElement | null;
+    keep.current?.focus();
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onKeepRef.current();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => {
+      window.removeEventListener('keydown', onKey, true);
+      back?.focus?.();
+    };
+  }, []);
+  return (
+    <>
+      <div className="scrim" onClick={onKeep} />
+      <div className="dialog tome discard-dialog" role="alertdialog" aria-modal="true" aria-labelledby="hb-discard-title" aria-describedby="hb-discard-body">
+        <h2 id="hb-discard-title">Discard changes to {name}?</h2>
+        <p id="hb-discard-body" className="muted">
+          {canSave ? 'Your edits have not been saved.' : 'Your edits have not been saved. Name the subclass to save it.'}
+        </p>
+        <div className="tome-actions dialog-actions">
+          <button ref={keep} className="btn ghost" onClick={onKeep}>Keep editing</button>
+          <button className="btn ghost danger-text" onClick={onDiscard}>Discard</button>
+          <button className="btn" onClick={onSave} disabled={!canSave}>Save</button>
+        </div>
+      </div>
+    </>
   );
 }
 
