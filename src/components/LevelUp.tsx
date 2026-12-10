@@ -12,6 +12,7 @@ import { homebrewId, homebrewIndex, type AbilityBonus, type CharacterDto, type H
 import { SpellPicker, useSpellFilters } from './SpellPicker';
 import { SpellCounters } from './SpellBrowser';
 import { Loader } from './Loader';
+import { Glyph } from './kit';
 
 type Status<T> = { state: 'idle' | 'loading' } | { state: 'done'; data: T } | { state: 'error'; message: string };
 type Option = { index: string; name: string; description: string; homebrew?: boolean };
@@ -289,7 +290,7 @@ export function LevelUp({
             </p>
           </div>
           {step === 'spells' && <SpellCounters c={preview} chosenCantrips={chosenCantrips} prepared={prepared} />}
-          <button className="close" onClick={onClose} disabled={saving} aria-label="Close">×</button>
+          <button className="close" onClick={onClose} disabled={saving} aria-label="Close"><Glyph name="close" /></button>
         </header>
 
         {step === 'spells' ? (

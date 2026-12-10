@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { lookup, type Detail, type Kind } from '../lib/api';
 import { SchoolIcon } from './SchoolIcon';
 import { Loader } from './Loader';
+import { Glyph } from './kit';
 
 export interface Selection { kind: Kind; name: string }
 
@@ -31,7 +32,7 @@ export function DetailDrawer({ selection, onClose }: { selection: Selection | nu
     <>
       <div className="scrim" onClick={onClose} />
       <aside className="drawer tome" role="dialog" aria-label={selection.name}>
-        <button className="close" onClick={onClose} aria-label="Close">×</button>
+        <button className="close" onClick={onClose} aria-label="Close"><Glyph name="close" /></button>
         {/* scrolls inside the drawer so the tome frame stays put */}
         <div className="drawer-scroll">
         <div className="drawer-side">

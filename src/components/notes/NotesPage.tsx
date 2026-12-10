@@ -11,6 +11,7 @@ import { draftBody, factLine, fallbackImage, isPortraitKind, kindName, parseAt, 
 import { NoteEditor } from './NoteEditor';
 import { NoteSidebar } from './NoteSidebar';
 import { NoteLink, NoteView, type LinkHandlers } from './NoteView';
+import { Glyph } from '../kit';
 
 type Backlink = Pick<Note, 'id' | 'title' | 'kind'>;
 
@@ -484,14 +485,14 @@ function Dashboard({ refs, h, onKind, onCreate }: { refs: NoteRef[]; h: LinkHand
           const xs = refs.filter((r) => r.kind === k);
           const top = (k === 'note' || k === 'session' ? xs : sortForKind(k, xs)).slice(0, 4);
           return (
-            <section key={k} className={`dash-card kind-${k} ${xs.length ? '' : 'empty'}`}>
+            <section key={k} className={`dash-card kind-${k} ${xs.length ? 'rune-card' : 'empty'}`}>
               <header>
                 <button className="dash-card-title" onClick={() => onKind(k)} disabled={!xs.length} title={`Show all ${NOTE_KIND_LABELS[k].toLowerCase()}`}>
                   <span className="kind-dot" aria-hidden /> {NOTE_KIND_LABELS[k]}
                   <span className="count">{xs.length}</span>
                 </button>
                 <button className="icon-btn" onClick={() => onCreate(k)} aria-label={`New ${kindName(k, true)}`} title={`New ${kindName(k, true)}`}>
-                  +
+                  <Glyph name="plus" />
                 </button>
               </header>
               {top.length ? (

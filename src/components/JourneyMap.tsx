@@ -7,6 +7,7 @@ import { buildCharacter, type Character } from '../lib/character';
 import { linkTo } from '../lib/router';
 import { fmt, titleCase } from '../lib/rules';
 import { toast } from '../lib/toast';
+import { Glyph as IconGlyph } from './kit';
 import { hasTool, toolRules } from '../data/tools';
 import {
   MARK_KINDS,
@@ -714,9 +715,9 @@ function JourneyMap({ c, characterId, campaignId }: { c: Character; characterId:
           </div>
 
           <div className="map-zoom">
-            <button className="icon-btn" onClick={() => zoomBy(1.25)} aria-label="Zoom in">+</button>
-            <button className="icon-btn" onClick={() => zoomBy(0.8)} aria-label="Zoom out">−</button>
-            <button className="icon-btn" onClick={recentre} aria-label="Recentre" title="Recentre">◎</button>
+            <button className="icon-btn" onClick={() => zoomBy(1.25)} aria-label="Zoom in"><IconGlyph name="plus" /></button>
+            <button className="icon-btn" onClick={() => zoomBy(0.8)} aria-label="Zoom out"><IconGlyph name="minus" /></button>
+            <button className="icon-btn" onClick={recentre} aria-label="Recentre" title="Recentre"><IconGlyph name="recentre" /></button>
           </div>
         </div>
 

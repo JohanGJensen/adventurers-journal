@@ -7,6 +7,7 @@ import { toast } from '../lib/toast';
 import type { HomebrewBuffs, HomebrewLevel, HomebrewResource, HomebrewSpell, HomebrewSubclass, HomebrewVariant } from '../shared/types';
 import { homebrewBody } from './HomebrewLibrary';
 import { Loader } from './Loader';
+import { Glyph } from './kit';
 
 type Draft = Omit<HomebrewSubclass, 'id' | 'usedBy'>;
 
@@ -217,7 +218,7 @@ function SpellRows<T extends HomebrewSpell>({
               <input type="number" min={0} max={9} value={s.level} onChange={(e) => setRow({ ...s, level: clampInt(e.target.value, 0, 9) })} />
             </label>
             {extra?.(s, setRow)}
-            <button className="icon-btn" aria-label="Remove spell" onClick={() => onChange(removeAt(rows, i))}>×</button>
+            <button className="icon-btn" aria-label="Remove spell" onClick={() => onChange(removeAt(rows, i))}><Glyph name="close" /></button>
           </li>
         );
       })}
@@ -267,7 +268,7 @@ function LevelEditor({ level, onChange, levelOf }: { level: HomebrewLevel; onCha
                 value={f.name}
                 onChange={(e) => onChange({ ...level, features: replaceAt(level.features, i, { ...f, name: e.target.value }) })}
               />
-              <button className="icon-btn" aria-label="Remove feature" onClick={() => onChange({ ...level, features: removeAt(level.features, i) })}>×</button>
+              <button className="icon-btn" aria-label="Remove feature" onClick={() => onChange({ ...level, features: removeAt(level.features, i) })}><Glyph name="close" /></button>
             </div>
             <textarea
               placeholder="What it does"
@@ -367,7 +368,7 @@ function LevelEditor({ level, onChange, levelOf }: { level: HomebrewLevel; onCha
                     <option value="short">Short rest</option>
                   </select>
                 </label>
-                <button className="icon-btn" aria-label="Remove resource" onClick={() => onChange({ ...level, resources: removeAt(level.resources, i) })}>×</button>
+                <button className="icon-btn" aria-label="Remove resource" onClick={() => onChange({ ...level, resources: removeAt(level.resources, i) })}><Glyph name="close" /></button>
               </li>
             );
           })}
@@ -415,7 +416,7 @@ function VariantsEditor({
               <div key={i} className="hb-variant">
                 <div className="hb-row">
                   <input placeholder="Option name, e.g. Spring" value={o.name} onChange={(e) => setOption(i, { ...o, name: e.target.value })} />
-                  <button className="icon-btn" aria-label="Remove option" onClick={() => onChange({ ...value, options: removeAt(value.options, i) })}>×</button>
+                  <button className="icon-btn" aria-label="Remove option" onClick={() => onChange({ ...value, options: removeAt(value.options, i) })}><Glyph name="close" /></button>
                 </div>
                 <textarea placeholder="Description (optional)" rows={2} value={o.description} onChange={(e) => setOption(i, { ...o, description: e.target.value })} />
                 <Block title="Spells" onAdd={() => setOption(i, { ...o, spells: [...o.spells, { name: '', level: 1, atLevel: first }] })} addLabel="Spell">

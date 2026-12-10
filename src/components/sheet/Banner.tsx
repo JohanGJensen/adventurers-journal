@@ -7,7 +7,7 @@ import { armorClassFrom, fmt, MAX_LEVEL } from '../../lib/rules';
 import type { CharacterDto } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
 import { PortraitUpload } from '../PortraitUpload';
-import { Coin, Parchment, Pennant, Pips, Vial, WaxSeal } from '../kit';
+import { Coin, Glyph, Parchment, Pennant, Pips, Vial, WaxSeal } from '../kit';
 
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 
@@ -158,7 +158,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 <WaxSeal colour="blue" stamp>C</WaxSeal>
                 <span>Concentrating: <strong>{state.concentration}</strong></span>
                 <button className="btn ghost small" onClick={() => roll('Concentration (CON save)', 20, 1, c.abilities[2].save)}>CON save</button>
-                <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}>×</button>
+                <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}><Glyph name="close" /></button>
               </span>
             )}
             {state.hp === 0 && (
@@ -214,8 +214,8 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 <span className="k-box-row" key={r.level}>
                   <small>{ORD[r.level - 1]}</small>
                   <Pips total={r.max} filled={r.left} label={`${ORD[r.level - 1]}-level slots: ${r.left} of ${r.max} left`} />
-                  <button className="k-x" disabled={r.left <= 0} onClick={() => play.useSlot(r.level)} aria-label={`Spend a ${ORD[r.level - 1]}-level slot`} title="Spend one">−</button>
-                  <button className="k-x" disabled={r.left >= r.max} onClick={() => play.restoreSlot(r.level)} aria-label={`Regain a ${ORD[r.level - 1]}-level slot`} title="Regain one">+</button>
+                  <button className="k-x" disabled={r.left <= 0} onClick={() => play.useSlot(r.level)} aria-label={`Spend a ${ORD[r.level - 1]}-level slot`} title="Spend one"><Glyph name="minus" /></button>
+                  <button className="k-x" disabled={r.left >= r.max} onClick={() => play.restoreSlot(r.level)} aria-label={`Regain a ${ORD[r.level - 1]}-level slot`} title="Regain one"><Glyph name="plus" /></button>
                 </span>
               ))}
             </div>
@@ -303,7 +303,7 @@ function Uses({ name, note, left, max, onUse, onRegain }: { name: string; note?:
       <small title={note}>{name}</small>
       <Pips total={max} filled={left} label={`${name}: ${left} of ${max} left`} />
       <button className="btn ghost small" disabled={left <= 0} onClick={onUse}>Use</button>
-      <button className="k-x" disabled={left >= max} onClick={onRegain} aria-label={`Regain a use of ${name}`} title="Regain one">+</button>
+      <button className="k-x" disabled={left >= max} onClick={onRegain} aria-label={`Regain a use of ${name}`} title="Regain one"><Glyph name="plus" /></button>
     </span>
   );
 }

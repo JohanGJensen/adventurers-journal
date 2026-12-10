@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import type { Character } from '../lib/character';
 import type { PlayApi } from '../hooks/usePlayState';
 import { SpellPicker, useSpellFilters } from './SpellPicker';
+import { Glyph } from './kit';
 
 export function SpellBrowser({
   c,
@@ -43,7 +44,7 @@ export function SpellBrowser({
             </p>
           </div>
           <SpellCounters c={c} chosenCantrips={state.chosenCantrips} prepared={state.prepared} />
-          <button className="close" onClick={onClose} aria-label="Close">×</button>
+          <button className="close" onClick={onClose} aria-label="Close"><Glyph name="close" /></button>
         </header>
         <SpellPicker
           c={c}

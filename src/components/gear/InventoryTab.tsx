@@ -5,7 +5,7 @@ import { useEquipmentInfo } from '../../hooks/useSpellInfo';
 import type { EquipmentInfo } from '../../lib/api';
 import { armorClassFrom, fmt } from '../../lib/rules';
 import { ToolKit } from '../ToolKit';
-import { Parchment } from '../kit';
+import { Glyph, Parchment } from '../kit';
 
 const COIN_NAME: Record<CoinKey, string> = { cp: 'Copper', sp: 'Silver', ep: 'Electrum', gp: 'Gold', pp: 'Platinum' };
 const IN_GP: Record<CoinKey, number> = { cp: 0.01, sp: 0.1, ep: 0.5, gp: 1, pp: 10 };
@@ -136,17 +136,17 @@ function ItemRow({ item, stats, inventory, onOpen }: { item: Item; stats: Equipm
         {stats && <small>{statLine(stats)}</small>}
       </span>
       <span className="k-qty">
-        <button className="k-step" onClick={() => inventory.updateItem(item.id, { qty: item.qty - 1 })} disabled={item.qty <= 0} aria-label={`One less ${item.name}`}>−</button>
+        <button className="k-step" onClick={() => inventory.updateItem(item.id, { qty: item.qty - 1 })} disabled={item.qty <= 0} aria-label={`One less ${item.name}`}><Glyph name="minus" /></button>
         <span className="k-qty-n">{item.qty}</span>
-        <button className="k-step" onClick={() => inventory.updateItem(item.id, { qty: item.qty + 1 })} aria-label={`One more ${item.name}`}>+</button>
+        <button className="k-step" onClick={() => inventory.updateItem(item.id, { qty: item.qty + 1 })} aria-label={`One more ${item.name}`}><Glyph name="plus" /></button>
       </span>
       <span className="k-item-acts">
         {consumable && (
           <button className="btn small" onClick={() => inventory.updateItem(item.id, { qty: item.qty - 1 })} aria-label={`Use one ${item.name}`}>Use</button>
         )}
         <button className="btn ghost small" onClick={() => inventory.moveOne(item.id)} aria-label={`${move}: ${item.name}`}>{move}</button>
-        <button className="k-x" onClick={() => { setDraft(item.name); setEditing(true); }} aria-label={`Rename ${item.name}`} title="Rename">✎</button>
-        <button className="k-x" onClick={() => confirm(`Remove ${item.name}?`) && inventory.removeItem(item.id)} aria-label={`Remove ${item.name}`} title="Remove">×</button>
+        <button className="k-x" onClick={() => { setDraft(item.name); setEditing(true); }} aria-label={`Rename ${item.name}`} title="Rename"><Glyph name="quill" /></button>
+        <button className="k-x" onClick={() => confirm(`Remove ${item.name}?`) && inventory.removeItem(item.id)} aria-label={`Remove ${item.name}`} title="Remove"><Glyph name="close" /></button>
       </span>
     </li>
   );
