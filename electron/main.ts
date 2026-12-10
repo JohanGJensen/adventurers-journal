@@ -1,9 +1,10 @@
 // Electron main process: runs the API in-process on node:sqlite and serves the UI and /api over a
 // private app:// protocol (see protocol.ts), so no port is opened.
-import { app, BrowserWindow, session, shell } from 'electron';
+import { app, BrowserWindow, dialog, session, shell } from 'electron';
 import { cpSync, existsSync, mkdirSync, renameSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { APP_ORIGIN, createApp } from '../server/app';
+import { writeAutoBackup } from '../server/autoBackup';
 import { openDb } from '../server/db';
 import { seedIfEmpty } from '../server/seed';
 import { openSqlite, type Db } from '../server/sqlite';
@@ -50,7 +51,7 @@ function copyExistingDb(target: string, sources: (string | null | undefined)[]):
   }
 }
 
-function openDatabase(): Db {
+function openDatabase(): { db: Db; dbPath: string } {
   const defaultPath = join(app.getPath('userData'), 'dnd.sqlite');
   const dbPath = process.env.DND_DB ?? defaultPath;
   const legacyDb = join(LEGACY_DATA, 'dnd.sqlite');
@@ -66,7 +67,27 @@ function openDatabase(): Db {
   const db = openDb(dbPath);
   if (seedIfEmpty(db)) console.log('Seeded Faelan into a new database');
   console.log(`${NAME} ${DEV_SERVER ? `dev (UI from ${DEV_SERVER})` : 'desktop'} (db: ${dbPath})`);
-  return db;
+  return { db, dbPath };
+}
+
+/** How long after launch the rolling backup runs: VACUUM INTO is synchronous, so let the window paint first. */
+const AUTO_BACKUP_DELAY = 5_000;
+
+/** A backup per launch into auto-backups/ next to the DB, keeping the newest 10. Failures are logged, never fatal. */
+function scheduleAutoBackup(db: Db, dbPath: string) {
+  // `bun run dev` restarts Electron on every main or server change against the same DB: backing up each time
+  // would push every real backup out within one session.
+  if (DEV_SERVER) return;
+  const dir = join(dirname(dbPath), 'auto-backups');
+  const timer = setTimeout(() => {
+    try {
+      console.log(`Auto backup: ${writeAutoBackup(db, dir)}`);
+    } catch (e) {
+      console.error('Auto backup failed:', e);
+    }
+  }, AUTO_BACKUP_DELAY);
+  // The DB closes on quit; a backup still pending then is skipped rather than run on a closed DB.
+  app.once('will-quit', () => clearTimeout(timer));
 }
 
 function openExternal(url: string) {
@@ -91,6 +112,18 @@ function createWindow() {
     openExternal(url);
     return { action: 'deny' };
   });
+  // A page with unsaved edits (the homebrew editor) cancels beforeunload; ask, as a browser would.
+  win.webContents.on('will-prevent-unload', (e) => {
+    const choice = dialog.showMessageBoxSync(win, {
+      type: 'question',
+      buttons: ['Leave', 'Stay'],
+      defaultId: 1,
+      cancelId: 1,
+      message: 'Leave without saving?',
+      detail: 'There are unsaved changes on this page.',
+    });
+    if (choice === 0) e.preventDefault(); // preventDefault here means "unload anyway"
+  });
   win.webContents.on('will-navigate', (e, url) => {
     if (url.startsWith(APP_ORIGIN + '/')) return;
     e.preventDefault();
@@ -111,7 +144,7 @@ app.whenReady().then(() => {
   session.defaultSession.setPermissionRequestHandler((_wc, _perm, cb) => cb(false));
   session.defaultSession.setPermissionCheckHandler(() => false);
 
-  const db = openDatabase();
+  const { db, dbPath } = openDatabase();
   handleProtocol({ api: createApp(db), dist: DIST, devServer: DEV_SERVER });
 
   let win: BrowserWindow | null = createWindow();
@@ -121,6 +154,7 @@ app.whenReady().then(() => {
     return win;
   };
   buildMenu({ db, window: mainWindow });
+  scheduleAutoBackup(db, dbPath);
 
   app.on('second-instance', () => {
     const w = mainWindow();

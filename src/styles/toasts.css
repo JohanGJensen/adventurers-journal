@@ -23,3 +23,8 @@
 .toast.k-slip.error .k-slip-wax { background: radial-gradient(circle at 38% 32%, color-mix(in srgb, var(--wax) 70%, white), var(--wax) 60%, color-mix(in srgb, var(--wax) 60%, black)); }
 @keyframes k-slip-in { from { transform: translateY(12px); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .toast.k-slip { animation: none; } }
+
+/* A slip with an action (Undo): the text takes the room, the ghost button sits at the end. */
+.toast.k-slip.has-action { cursor: default; }
+.toast.k-slip .k-slip-text { flex: 1; min-width: 0; cursor: pointer; }
+.toast.k-slip .k-slip-action { flex: none; }

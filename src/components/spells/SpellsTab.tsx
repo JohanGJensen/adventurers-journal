@@ -7,6 +7,7 @@ import { useDice } from '../../lib/dice';
 import { fmt } from '../../lib/rules';
 import { SchoolIcon } from '../SchoolIcon';
 import { Glyph, Parchment, Pips, WaxSeal } from '../kit';
+import { CastControls } from './CastControls';
 import { SpellDeck } from './SpellDeck';
 
 const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
@@ -111,7 +112,7 @@ function SpellListView({ c, book, play, spells, onOpen, onBrowse }: { c: Charact
           <ul className="k-rows">
             {cantrips.map((s) => (
               <SpellRow key={s.name} s={s} book={book} active={state.concentration === s.name} onOpen={onOpen}>
-                {book.isConc(s.name) && <button className="btn ghost small" onClick={() => book.cast(s)}>Cast</button>}
+                <CastControls s={s} book={book} freeUsed={state.goodberryUsed} onCast={book.cast} compact />
               </SpellRow>
             ))}
           </ul>
@@ -136,24 +137,11 @@ function SpellListView({ c, book, play, spells, onOpen, onBrowse }: { c: Charact
             <ul className="k-rows">
               {spells
                 .filter((s) => s.level === lvl)
-                .map((s) => {
-                  const slot = book.slotFor(s.level);
-                  const mi = s.source === 'Magic Initiate';
-                  return (
-                    <SpellRow key={s.name} s={s} book={book} active={state.concentration === s.name} onOpen={onOpen}>
-                      {mi && (
-                        <button className="btn ghost small" disabled={state.goodberryUsed} onClick={() => book.cast(s, { free: true })} title="Magic Initiate: once per long rest without a slot">
-                          {state.goodberryUsed ? 'Free cast used' : 'Free cast'}
-                        </button>
-                      )}
-                      {c.slots.length > 0 && (
-                        <button className="btn small" disabled={slot === null} onClick={() => book.cast(s)}>
-                          {slot !== null && slot > s.level ? `Cast (${ORD[slot]} slot)` : 'Cast'}
-                        </button>
-                      )}
-                    </SpellRow>
-                  );
-                })}
+                .map((s) => (
+                  <SpellRow key={s.name} s={s} book={book} active={state.concentration === s.name} onOpen={onOpen}>
+                    <CastControls s={s} book={book} freeUsed={state.goodberryUsed} onCast={book.cast} compact showSlots={c.slots.length > 0} />
+                  </SpellRow>
+                ))}
             </ul>
           </Parchment>
         );

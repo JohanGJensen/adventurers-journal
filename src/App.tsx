@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { buildCharacter } from './lib/character';
 import { navigate } from './lib/router';
 import type { CharacterDto } from './shared/types';
@@ -51,6 +51,25 @@ export function App({ character, tab, onCharacterChange }: { character: Characte
     onCharacterChange(r.data.character);
     toast(`Back to level ${c.level - 1}`);
   };
+
+  // Cmd/Ctrl+Z on the sheet undoes the last play change. Text fields keep their own native undo, except an empty
+  // number field (the HP amount after Enter applied it); any open dialog (level-up, drawer, spell browser, variant
+  // picker) is left alone, and a held key doesn't repeat. This component only mounts on the sheet route.
+  const undoKey = useRef({ undo: play.undo, blocked: levelUpOpen });
+  undoKey.current = { undo: play.undo, blocked: levelUpOpen };
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (!(e.metaKey || e.ctrlKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z' || e.defaultPrevented || e.repeat) return;
+      const t = e.target as HTMLElement | null;
+      const emptyNumber = t instanceof HTMLInputElement && t.type === 'number' && t.value === '';
+      if (!emptyNumber && (t?.isContentEditable || t?.closest?.('input, textarea, select, [contenteditable]'))) return;
+      if (undoKey.current.blocked || document.querySelector('[role="dialog"]')) return;
+      e.preventDefault();
+      undoKey.current.undo();
+    };
+    window.addEventListener('keydown', down);
+    return () => window.removeEventListener('keydown', down);
+  }, []);
 
   useEffect(() => {
     document.title = `${c.name} · Adventurers Journal`;

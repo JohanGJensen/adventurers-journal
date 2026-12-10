@@ -145,4 +145,8 @@
 .hb-wide { width: 100%; padding: 5px 8px; }
 .tome-actions { display: flex; justify-content: flex-end; gap: 8px; padding-top: 22px; }
 .tome-actions .btn:disabled { opacity: .5; }
+.tome-actions .tome-unsaved { margin: 0 auto 0 0; align-self: center; }
+/* The discard-changes question: its buttons span the dialog, under a short rule. */
+.dialog.discard-dialog { width: min(480px, calc(100vw - 32px)); }
+.dialog .dialog-actions { justify-self: stretch; flex-wrap: wrap; padding-top: 16px; margin-top: 4px; }
 

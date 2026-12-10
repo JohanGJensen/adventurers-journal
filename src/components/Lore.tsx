@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { buildCharacter } from '../lib/character';
 import { api } from '../lib/client';
 import { toast } from '../lib/toast';
@@ -47,6 +47,16 @@ const saveKeys = (save: () => void) => (e: KeyboardEvent) => {
   }
 };
 
+/** What a card would save right now (applied to the latest lore), or null when it has nothing unsaved. */
+type Pending = ((l: Lore) => Lore) | null;
+type Track = (key: string, pending: Pending) => void;
+
+/** Tells the page what this card has unsaved, so closing the window can still save it. */
+function useTrackPending(track: Track, key: string, pending: Pending) {
+  useEffect(() => track(key, pending), [track, key, pending]);
+  useEffect(() => () => track(key, null), [track, key]);
+}
+
 const newId = () => `s-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 6)}`;
 
 function SectionCard({
@@ -57,7 +67,9 @@ function SectionCard({
   onSave,
   onMove,
   onDelete,
+  track,
 }: {
+  track: Track;
   section: LoreSection;
   first: boolean;
   last: boolean;
@@ -68,6 +80,11 @@ function SectionCard({
 }) {
   const [draft, setDraft] = useState<LoreSection | null>(startEditing ? section : null);
   const changed = draft !== null && (draft.title !== section.title || draft.body !== section.body);
+  const pending = useMemo<Pending>(
+    () => (draft && changed ? (l) => ({ ...l, sections: l.sections.map((x) => (x.id === draft.id ? draft : x)) }) : null),
+    [draft, changed],
+  );
+  useTrackPending(track, `section-${section.id}`, pending);
   const save = async () => {
     if (draft && changed) await onSave(draft);
   };
@@ -104,10 +121,17 @@ function SectionCard({
   );
 }
 
-function TraitCard({ kind, items, onSave }: { kind: TraitKind; items: string[]; onSave: (items: string[]) => Promise<boolean> }) {
+const parseTraits = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
+
+function TraitCard({ kind, items, onSave, track }: { kind: TraitKind; items: string[]; onSave: (items: string[]) => Promise<boolean>; track: Track }) {
   const [draft, setDraft] = useState<string | null>(null);
-  const parse = (s: string) => s.split('\n').map((l) => l.trim()).filter(Boolean);
+  const parse = parseTraits;
   const changed = draft !== null && parse(draft).join('\n') !== items.join('\n');
+  const pending = useMemo<Pending>(
+    () => (draft !== null && changed ? (l) => ({ ...l, traits: { ...l.traits, [kind]: parseTraits(draft) } }) : null),
+    [draft, changed, kind],
+  );
+  useTrackPending(track, `trait-${kind}`, pending);
   const save = async () => {
     if (draft !== null && changed) await onSave(parse(draft));
   };
@@ -142,6 +166,29 @@ export function LorePage({ characterId }: { characterId: number }) {
   const [fresh, setFresh] = useState<string | null>(null);
   // Saves run in order, each building on the last saved document.
   const latest = useRef<Lore | null>(null);
+  // Edits typed but not yet saved (they save on blur), by card; flushed if the window closes first.
+  const pending = useRef(new Map<string, (l: Lore) => Lore>());
+  const track = useCallback<Track>((key, change) => {
+    if (change) pending.current.set(key, change);
+    else pending.current.delete(key);
+  }, []);
+  useEffect(() => {
+    const onHide = () => {
+      if (!latest.current || !pending.current.size) return;
+      let next = latest.current;
+      for (const change of pending.current.values()) next = change(next);
+      pending.current.clear();
+      latest.current = next;
+      void fetch(`/api/characters/${characterId}/lore`, {
+        method: 'PUT',
+        keepalive: true,
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ sections: next.sections, traits: next.traits }),
+      });
+    };
+    window.addEventListener('pagehide', onHide);
+    return () => window.removeEventListener('pagehide', onHide);
+  }, [characterId]);
 
   useEffect(() => {
     api<CharacterDto>('GET', `/characters/${characterId}`).then((r) => {
@@ -212,7 +259,7 @@ export function LorePage({ characterId }: { characterId: number }) {
             <h2>At a glance</h2>
             <div className="lore-traits">
               {TRAIT_KINDS.map((k) => (
-                <TraitCard key={k} kind={k} items={lore.traits[k]} onSave={(items) => persist((l) => ({ ...l, traits: { ...l.traits, [k]: items } }))} />
+                <TraitCard key={k} kind={k} items={lore.traits[k]} onSave={(items) => persist((l) => ({ ...l, traits: { ...l.traits, [k]: items } }))} track={track} />
               ))}
             </div>
           </section>
@@ -228,6 +275,7 @@ export function LorePage({ characterId }: { characterId: number }) {
                 onSave={updateSection}
                 onMove={(dir) => moveSection(s.id, dir)}
                 onDelete={() => deleteSection(s)}
+                track={track}
               />
             ))}
             <button className="btn" onClick={addSection}>Add a chapter</button>

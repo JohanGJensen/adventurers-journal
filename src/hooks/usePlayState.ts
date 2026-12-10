@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { Character } from '../lib/character';
 import { api } from '../lib/client';
-import { toast } from '../lib/toast';
-import { freshPlayState } from '../shared/state';
+import { dismissToast, toast } from '../lib/toast';
+import { applyDamage, freshPlayState } from '../shared/state';
+import { changedValues, popUndo, pushUndo } from '../shared/undoStack';
 import type { EventIn, PlayState } from '../shared/types';
 
 export type { PlayState } from '../shared/types';
@@ -11,9 +12,15 @@ export { CONDITIONS } from '../shared/state';
 const SAVE_DELAY = 300;
 const RETRY_DELAY = 3000;
 const MAX_RETRY_DELAY = 30000;
+const UNDO_TOAST_MS = 6000;
 
 type Patch = Partial<PlayState>;
 type Describe = EventIn | ((before: PlayState, after: PlayState) => EventIn | null) | null;
+/** One undo step: the state before a user action, and the events that described its changes (a batch has several). */
+interface UndoStep {
+  state: PlayState;
+  events: EventIn[];
+}
 
 /**
  * Play state for one character, loaded from and saved to the server.
@@ -32,11 +39,41 @@ export function usePlayState(c: Character, characterId: number) {
   const again = useRef(false);
   /** Failed saves in a row; the retry waits longer each time and the error toast shows only on the first. */
   const failures = useRef(0);
+  /** CON save DCs that hits called for while concentrating, oldest first (one save per hit). Not saved: a roll,
+      a dismiss, a reload or concentration ending clears them. */
+  const [concentrationSaves, setConcentrationSaves] = useState<number[]>([]);
+  /** Prior states, newest last, for undo. In memory only; cleared whenever the server's copy is adopted. */
+  const undoStack = useRef<UndoStep[]>([]);
+  /** The event of the latest change, so a wrapper can announce it in a toast. */
+  const lastEvent = useRef<EventIn | null>(null);
+  /** The open "… Undo" toast; any newer change or an undo dismisses it, so its button always means the latest step. */
+  const undoToast = useRef<number | null>(null);
+  /** Set while batch() runs, so the changes of one action (heal + hit die, slot + concentration) undo as one step. */
+  const group = useRef<{ pushed: boolean } | null>(null);
+
+  const setUndo = (stack: UndoStep[]) => {
+    undoStack.current = stack;
+  };
+
+  const dropUndoToast = () => {
+    if (undoToast.current !== null) dismissToast(undoToast.current);
+    undoToast.current = null;
+  };
+
+  // Leaving the sheet (or switching character) ends undo: the open toast's button would have nothing left to save with.
+  useEffect(() => () => {
+    dropUndoToast();
+    undoStack.current = [];
+  }, []);
 
   const adopt = useCallback((s: PlayState, v: number) => {
+    setConcentrationSaves([]);
     cur.current = s;
     version.current = v;
     setState(s);
+    // The steps were taken against another state; undoing them now would overwrite this one.
+    setUndo([]);
+    dropUndoToast();
   }, []);
 
   useEffect(() => {
@@ -143,23 +180,75 @@ export function usePlayState(c: Character, characterId: number) {
     setState(after);
     const e = typeof describe === 'function' ? describe(before, after) : describe;
     if (e) pending.current.push(e);
+    if (!after.concentration || after.concentration !== before.concentration) setConcentrationSaves([]);
+    const changed = changedValues(before, after);
+    lastEvent.current = changed ? e : null;
+    if (changed && group.current?.pushed && e) undoStack.current[undoStack.current.length - 1]?.events.push(e);
+    if (changed && !group.current?.pushed) {
+      setUndo(pushUndo(undoStack.current, { state: before, events: e ? [e] : [] }));
+      dropUndoToast();
+      if (group.current) group.current.pushed = true;
+    }
     dirty.current = true;
     setRev((r) => r + 1);
   }, []);
 
-  const damage = (n: number) =>
+  /** Runs several changes as one user action: they form a single undo step. */
+  const batch = useCallback(<T,>(fn: () => T): T => {
+    if (group.current) return fn();
+    group.current = { pushed: false };
+    try {
+      return fn();
+    } finally {
+      group.current = null;
+    }
+  }, []);
+
+  /** Steps back to the state before the latest change. It is saved like any other change (same version check). */
+  const undo = useCallback(() => {
+    const { entry, rest } = popUndo(undoStack.current);
+    if (!entry) return;
+    setUndo(rest);
+    dropUndoToast();
+    cur.current = entry.state;
+    setState(entry.state);
+    if (entry.events.length) {
+      const what = entry.events.map((x) => x.summary).join('; ');
+      pending.current.push({ type: entry.events[0].type, summary: `Undid: ${what}`.slice(0, 480) });
+    }
+    dirty.current = true;
+    setConcentrationSaves([]);
+    setRev((r) => r + 1);
+  }, []);
+
+  /** Wraps a change so it shows a short toast with an Undo button, when it changed something. */
+  const announced = <A extends unknown[]>(fn: (...a: A) => void) => (...a: A) => {
+    lastEvent.current = null;
+    fn(...a);
+    const e = lastEvent.current as EventIn | null;
+    if (e) undoToast.current = toast(e.summary, 'info', UNDO_TOAST_MS, { label: 'Undo', run: undo });
+  };
+
+  const damage = (n: number) => {
+    let dc: number | null = null;
+    let killed = false;
     update(
       (s) => {
-        const fromTemp = Math.min(s.tempHp, n);
-        const hp = Math.max(0, s.hp - (n - fromTemp));
-        return { tempHp: s.tempHp - fromTemp, hp, conditions: hp === 0 && !s.conditions.includes('Unconscious') ? [...s.conditions, 'Unconscious'] : s.conditions };
+        const r = applyDamage(s, n, c.hitPoints);
+        dc = r.saveDc;
+        killed = r.killed;
+        return r.patch;
       },
       (a, b) => ({
         type: 'damage',
-        summary: `Took ${n} damage (${a.hp} → ${b.hp}${a.tempHp !== b.tempHp ? `, temp ${a.tempHp} → ${b.tempHp}` : ''})`,
+        summary: `Took ${n} damage (${a.hp} → ${b.hp}${a.tempHp !== b.tempHp ? `, temp ${a.tempHp} → ${b.tempHp}` : ''})${
+          a.concentration && !b.concentration ? `, lost concentration on ${a.concentration}` : ''
+        }${killed ? ', massive damage: killed outright' : b.deathSaves.fail > a.deathSaves.fail ? `, death save failure ${b.deathSaves.fail}/3` : ''}${dc ? `, CON save DC ${dc}` : ''}`,
         data: { amount: n, before: { hp: a.hp, tempHp: a.tempHp }, after: { hp: b.hp, tempHp: b.tempHp } },
       }),
     );
+    if (dc !== null) setConcentrationSaves((q) => [...q, dc as number]);
+  };
 
   const heal = (n: number) =>
     update(
@@ -309,10 +398,13 @@ export function usePlayState(c: Character, characterId: number) {
   };
 
   return {
-    state, ready, update, damage, heal, setTemp, useSlot, restoreSlot, toggleCondition, toggleInspiration, longRest, reset,
+    state, ready, concentrationSave: concentrationSaves[0] ?? null, concentrationSavesPending: concentrationSaves.length,
+    resolveConcentrationSave: () => setConcentrationSaves((q) => q.slice(1)), update, toggleCondition, toggleInspiration, reset,
+    damage: announced(damage), heal: announced(heal), setTemp: announced(setTemp),
+    useSlot: announced(useSlot), restoreSlot: announced(restoreSlot), longRest: announced(longRest), shortRest: announced(shortRest),
     toggleCantrip, togglePrepared, useWildShape: () => wildShape(1), restoreWildShape: () => wildShape(-1),
-    setVariant, useResource: (key: string) => resource(key, 1), restoreResource: (key: string) => resource(key, -1), shortRest,
-    settle, replace,
+    setVariant, useResource: (key: string) => resource(key, 1), restoreResource: (key: string) => resource(key, -1),
+    settle, replace, undo, batch,
   };
 }
 

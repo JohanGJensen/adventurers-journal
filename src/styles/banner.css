@@ -130,3 +130,6 @@ button.k-chip:hover { border-color: var(--gilt); }
   .k-rests .btn { flex: 1; }
 }
 @media (prefers-reduced-motion: reduce) { .k-pinbar-in, .k-ribbon-tab { transition: none !important; } }
+
+/* A hit-die roll outside 1..die size: the field says so, rather than Spend one just staying off. */
+.k-hitdie input[aria-invalid='true'] { border-color: var(--hp); box-shadow: 0 0 0 1px var(--hp); }

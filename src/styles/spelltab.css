@@ -27,7 +27,13 @@
 .k-spell-row .school-icon { width: 20px; height: 20px; flex: none; color: var(--accent); }
 .k-spell-row .link { font: 500 17px 'EB Garamond', serif; }
 .k-spell-row .k-row-name small { font: italic 14px 'EB Garamond', serif; letter-spacing: 0; }
-.k-spell-acts { margin-left: auto; display: inline-flex; gap: 6px; }
+.k-spell-acts { margin-left: auto; display: inline-flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 6px; }
+/* The slot level to cast at, in a list row: lowest free first, higher ones marked as upcasts. */
+.k-slot-pick { min-height: 30px; padding: 0 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--sunk); box-shadow: inset 0 1px 2px rgb(0 0 0 / 12%); color: var(--ink); font: 15px 'EB Garamond', serif; }
+.k-slot-pick:focus-visible { outline: none; border-color: var(--gilt); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gilt-hi) 30%, transparent); }
+/* Asked before a concentration spell ends another. */
+.k-cast-ask { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border: 1px solid color-mix(in srgb, var(--wax-blue) 45%, transparent); border-radius: 8px; background: color-mix(in srgb, var(--wax-blue) 10%, transparent); }
+.k-cast-ask-q { font: italic 15px 'EB Garamond', serif; color: var(--ink); }
 
 /* The deck: a parchment table with the hand fanned across it, details beside. */
 .k-deck { display: grid; grid-template-columns: minmax(0, 1fr) minmax(260px, 340px); gap: 18px; align-items: start; }
@@ -131,3 +137,6 @@
   .k-ink-circle, .k-card-art::before, .k-card-spell, .k-card-spell::after { animation: none !important; transition: none !important; }
 }
 @media (max-width: 599px) { .k-table { min-height: 0; } .k-card-spell { --cw: 136px; } }
+
+/* The cast buttons' wrapper only scopes focus; it adds no box of its own. */
+.k-cast-controls { display: contents; }

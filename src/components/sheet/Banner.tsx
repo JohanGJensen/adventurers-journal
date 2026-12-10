@@ -66,7 +66,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const slotRows = c.slots.map((max, i) => ({ level: i + 1, max, left: max - (state.slotsUsed[i] ?? 0) })).filter((r) => r.max > 0);
 
   const longRest = () => {
-    if (!confirm('Take a long rest? Restores HP and spell slots, recovers hit dice and ends concentration.')) return;
+    if (!confirm('Take a long rest? Restores HP and spell slots, recovers hit dice, resets class resources, clears temp HP and death saves, and ends concentration.')) return;
     play.longRest();
     if (c.variants) setAskVariant(true);
   };
@@ -74,16 +74,27 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const dieFace = Number(hitDieRoll);
   const validHitDieRoll = hitDieRoll !== '' && Number.isInteger(dieFace) && dieFace >= 1 && dieFace <= c.rules.hitDie;
   const canSpendHitDie = hitDiceLeft > 0 && state.hp < c.hitPoints;
-  const spendHitDie = (total: number) => {
+  const spendHitDie = (face: number) => {
     if (hitDiceLeft <= 0) return;
-    play.heal(Math.max(0, total));
-    play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), { type: 'rest', summary: `Spent a hit die (rolled ${total})` });
+    const healed = Math.max(0, face + c.mods.CON);
+    play.batch(() => {
+      // Healing 0 is no heal: at 0 HP it mustn't wake the character or wipe their death saves.
+      if (healed > 0) play.heal(healed);
+      play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), {
+        type: 'rest',
+        summary: `Spent a hit die (rolled ${face} ${fmt(c.mods.CON)} CON, healed ${healed})`,
+      });
+    });
     setHitDieRoll('');
   };
   const spendRolledHitDie = () => {
-    if (validHitDieRoll) spendHitDie(dieFace + c.mods.CON);
+    if (validHitDieRoll) spendHitDie(dieFace);
   };
-  const rollHitDieForMe = () => spendHitDie(roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON).total);
+  const rollHitDieForMe = () => spendHitDie(roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON).total - c.mods.CON);
+  // A roll typed while a hit die could be spent shouldn't linger, disabled, and come back armed after the next hit.
+  useEffect(() => {
+    if (!canSpendHitDie) setHitDieRoll('');
+  }, [canSpendHitDie]);
   const endConcentration = () =>
     play.update(() => ({ concentration: null }), { type: 'spells', summary: `Ended concentration on ${state.concentration}` });
   const applyAmount = (fn: (n: number) => void) => {
@@ -167,7 +178,21 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               <span className="k-conc" key={state.concentration}>
                 <WaxSeal colour="blue" stamp>C</WaxSeal>
                 <span>Concentrating: <strong>{state.concentration}</strong></span>
-                <button className="btn ghost small" onClick={() => roll('Concentration (CON save)', 20, 1, c.abilities[2].save)}>CON save</button>
+                <button
+                  className="btn ghost small"
+                  title={play.concentrationSave ? 'A hit calls for this save to keep concentrating' : undefined}
+                  onClick={() => {
+                    roll(play.concentrationSave ? `Concentration (CON save DC ${play.concentrationSave})` : 'Concentration (CON save)', 20, 1, c.abilities[2].save);
+                    play.resolveConcentrationSave();
+                  }}
+                >
+                  {play.concentrationSave ? <>CON save <strong>DC {play.concentrationSave}</strong>{play.concentrationSavesPending > 1 && ` (+${play.concentrationSavesPending - 1})`}</> : 'CON save'}
+                </button>
+                {play.concentrationSave && (
+                  <button className="btn ghost small" onClick={play.resolveConcentrationSave} title="Rolled at the table and kept concentrating">
+                    Made it
+                  </button>
+                )}
                 <button className="k-x" aria-label={`End concentration on ${state.concentration}`} onClick={endConcentration}><Glyph name="close" /></button>
               </span>
             )}
@@ -207,7 +232,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
               />
               <button className="btn danger small" disabled={!n} onClick={() => applyAmount(play.damage)}>Damage</button>
               <button className="btn small" disabled={!n} onClick={() => applyAmount(play.heal)}>Heal</button>
-              <button className="btn ghost small" disabled={amount.trim() === ''} onClick={() => applyAmount(play.setTemp)}>Set temp</button>
+              <button className="btn ghost small" disabled={amount.trim() === '' || Number(amount) < 0} onClick={() => applyAmount(play.setTemp)}>Set temp</button>
             </div>
           </div>
 
@@ -235,6 +260,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                 inputMode="numeric"
                 placeholder={`d${c.rules.hitDie}`}
                 title={`Your roll (1–${c.rules.hitDie})`}
+                aria-invalid={hitDieRoll !== '' && !validHitDieRoll}
                 value={hitDieRoll}
                 disabled={!canSpendHitDie}
                 onChange={(e) => setHitDieRoll(e.target.value)}
