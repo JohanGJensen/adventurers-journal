@@ -29,6 +29,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const { roll } = useDice();
   const { state } = play;
   const [amount, setAmount] = useState('');
+  const [hitDieRoll, setHitDieRoll] = useState('');
   const [askVariant, setAskVariant] = useState(false);
   const [menu, setMenu] = useState(false);
   const [addingCondition, setAddingCondition] = useState(false);
@@ -65,15 +66,24 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const slotRows = c.slots.map((max, i) => ({ level: i + 1, max, left: max - (state.slotsUsed[i] ?? 0) })).filter((r) => r.max > 0);
 
   const longRest = () => {
+    if (!confirm('Take a long rest? Restores HP and spell slots, recovers hit dice and ends concentration.')) return;
     play.longRest();
     if (c.variants) setAskVariant(true);
   };
-  const spendHitDie = () => {
+  // You roll the hit die at the table and type the face; 5e heals that plus your CON modifier (never below 0).
+  const dieFace = Number(hitDieRoll);
+  const validHitDieRoll = hitDieRoll !== '' && Number.isInteger(dieFace) && dieFace >= 1 && dieFace <= c.rules.hitDie;
+  const canSpendHitDie = hitDiceLeft > 0 && state.hp < c.hitPoints;
+  const spendHitDie = (total: number) => {
     if (hitDiceLeft <= 0) return;
-    const r = roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON);
-    play.heal(Math.max(0, r.total));
-    play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), { type: 'rest', summary: `Spent a hit die (rolled ${r.total})` });
+    play.heal(Math.max(0, total));
+    play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), { type: 'rest', summary: `Spent a hit die (rolled ${total})` });
+    setHitDieRoll('');
   };
+  const spendRolledHitDie = () => {
+    if (validHitDieRoll) spendHitDie(dieFace + c.mods.CON);
+  };
+  const rollHitDieForMe = () => spendHitDie(roll('Hit die (short rest)', c.rules.hitDie, 1, c.mods.CON).total);
   const endConcentration = () =>
     play.update(() => ({ concentration: null }), { type: 'spells', summary: `Ended concentration on ${state.concentration}` });
   const applyAmount = (fn: (n: number) => void) => {
@@ -183,10 +193,21 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
             <Vial value={state.hp} max={c.hitPoints} temp={state.tempHp} />
             <div className="k-hp-controls">
               <label className="k-sr" htmlFor="k-hp-amount">Amount</label>
-              <input id="k-hp-amount" type="number" min="0" inputMode="numeric" placeholder="0" value={amount} onChange={(e) => setAmount(e.target.value)} />
+              <input
+                id="k-hp-amount"
+                type="number"
+                min="0"
+                inputMode="numeric"
+                placeholder="0"
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && n) applyAmount(play.damage);
+                }}
+              />
               <button className="btn danger small" disabled={!n} onClick={() => applyAmount(play.damage)}>Damage</button>
               <button className="btn small" disabled={!n} onClick={() => applyAmount(play.heal)}>Heal</button>
-              <button className="btn ghost small" onClick={() => applyAmount(play.setTemp)}>Set temp</button>
+              <button className="btn ghost small" disabled={amount.trim() === ''} onClick={() => applyAmount(play.setTemp)}>Set temp</button>
             </div>
           </div>
 
@@ -204,7 +225,27 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
             <span className="k-box-n">
               {hitDiceLeft}<small>/{c.level} d{c.rules.hitDie}</small>
             </span>
-            <button className="btn ghost small" disabled={hitDiceLeft <= 0 || state.hp >= c.hitPoints} onClick={spendHitDie}>Spend one</button>
+            <span className="k-box-row k-hitdie">
+              <label className="k-sr" htmlFor="k-hitdie-roll">Your d{c.rules.hitDie} roll</label>
+              <input
+                id="k-hitdie-roll"
+                type="number"
+                min="1"
+                max={c.rules.hitDie}
+                inputMode="numeric"
+                placeholder={`d${c.rules.hitDie}`}
+                title={`Your roll (1–${c.rules.hitDie})`}
+                value={hitDieRoll}
+                disabled={!canSpendHitDie}
+                onChange={(e) => setHitDieRoll(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && canSpendHitDie) spendRolledHitDie();
+                }}
+              />
+              <small title="Added to your roll">{fmt(c.mods.CON)} CON</small>
+            </span>
+            <button className="btn ghost small" disabled={!canSpendHitDie || !validHitDieRoll} onClick={spendRolledHitDie}>Spend one</button>
+            <button className="btn ghost small" disabled={!canSpendHitDie} onClick={rollHitDieForMe} title="Roll the hit die in the app instead">Roll for me</button>
           </div>
 
           {slotRows.length > 0 && (
