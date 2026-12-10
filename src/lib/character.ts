@@ -12,6 +12,7 @@ import {
 import {
   ABILITIES,
   CLASSES,
+  fmt,
   maxSpellLevel,
   SKILLS,
   modifier,
@@ -44,6 +45,12 @@ export interface Skill {
   proficient: boolean;
   source?: string;
   bonus: number;
+}
+
+/** One part of a derived number, for the "where does this come from" tooltips (see lib/breakdown). */
+export interface Term {
+  label: string;
+  value: number;
 }
 
 export interface Character {
@@ -104,6 +111,8 @@ export interface Character {
   variantSpells: Record<string, SpellEntry[]>;
   equipment: string[];
   gold: number;
+  /** what the numbers that start from the sheet export's totals are made of; each list sums to its number */
+  sources: { hitPoints: Term[]; initiative: Term[]; speed: Term[] };
 }
 
 export interface Resource {
@@ -278,11 +287,22 @@ export function buildCharacter(
   const conMod = mods.CON;
   const conDelta = conMod - modifier(exportScores.CON);
   const dexDelta = mods.DEX - modifier(exportScores.DEX);
-  const hitPoints =
-    attrs.hitPoints +
-    conDelta * exportLevel +
-    levels.reduce((n, l) => n + Math.max(1, l.hp.die + conMod), 0) +
-    sum('hpPerLevel') * level;
+  const hpTerms: Term[] = [
+    { label: exportLevel > 1 ? `Levels 1–${exportLevel}` : 'Level 1', value: attrs.hitPoints },
+    { label: `CON change × ${exportLevel}`, value: conDelta * exportLevel },
+    ...levels.map((l, i) => ({ label: `Level ${exportLevel + i + 1}: ${l.hp.die} ${fmt(conMod)} CON`, value: Math.max(1, l.hp.die + conMod) })),
+    { label: `${hb?.name ?? 'Subclass'} × ${level} levels`, value: sum('hpPerLevel') * level },
+  ].filter((t, i) => i === 0 || t.value !== 0);
+  const hitPoints = hpTerms.reduce((n, t) => n + t.value, 0);
+  const initiativeTerms: Term[] = [
+    { label: 'DEX', value: mods.DEX },
+    { label: 'Other (feats, traits)', value: attrs.initiative - modifier(exportScores.DEX) },
+    { label: hb?.name ?? 'Subclass', value: sum('initiative') },
+  ].filter((t, i) => i === 0 || t.value !== 0);
+  const speedTerms: Term[] = [
+    { label: raceLabel || 'Species', value: attrs.speed },
+    { label: hb?.name ?? 'Subclass', value: sum('speed') },
+  ].filter((t, i) => i === 0 || t.value !== 0);
 
   const resources: Resource[] = hbLevels.flatMap((l) =>
     l.resources.map((r, i) => ({
@@ -323,8 +343,8 @@ export function buildCharacter(
     skills,
     hitPoints,
     armorClass: attrs.armorClass + dexDelta,
-    initiative: attrs.initiative + dexDelta + sum('initiative'),
-    speed: attrs.speed + sum('speed'),
+    initiative: initiativeTerms.reduce((n, t) => n + t.value, 0),
+    speed: speedTerms.reduce((n, t) => n + t.value, 0),
     spellAbility: rules.spellAbility,
     spellSaveDC: rules.spellAbility ? 8 + profBonus + mods[rules.spellAbility] : 0,
     spellAttack: rules.spellAbility ? profBonus + mods[rules.spellAbility] : 0,
@@ -349,6 +369,7 @@ export function buildCharacter(
     resources,
     variants,
     variantSpells,
+    sources: { hitPoints: hpTerms, initiative: initiativeTerms, speed: speedTerms },
   };
 }
 

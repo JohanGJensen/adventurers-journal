@@ -1,6 +1,8 @@
 import type { Character } from '../lib/character';
 import { ABILITY_NAMES, fmt } from '../lib/rules';
 import { toolRules } from '../data/tools';
+import { Why } from './kit';
+import { toolCheck } from '../lib/breakdown';
 
 /** Tool proficiencies as a table reference: the bonus to roll, each Utilize action's DC, and which skills add advantage. */
 export function ToolKit({ c }: { c: Character }) {
@@ -18,9 +20,9 @@ export function ToolKit({ c }: { c: Character }) {
             <summary>
               {t.name} <small>{t.source}</small>
               {rules && (
-                <span className="tool-ability" title={`Roll d20 ${fmt(bonus)}: ${ABILITY_NAMES[rules.ability]} + proficiency`}>
+                <Why className="tool-ability" breakdown={{ ...toolCheck(c, t.name, rules.ability), note: `Roll d20 ${fmt(bonus)} (${ABILITY_NAMES[rules.ability]} + proficiency)` }}>
                   {rules.ability} {fmt(bonus)}
-                </span>
+                </Why>
               )}
             </summary>
             {t.description && <p className="pre">{t.description}</p>}
