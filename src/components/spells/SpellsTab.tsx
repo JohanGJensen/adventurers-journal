@@ -54,18 +54,22 @@ export function SpellsTab({ c, play, characterId, onOpen, onBrowse }: { c: Chara
       <Parchment as="section" gilt corners="top" className="k-card k-casting" aria-labelledby="k-casting-h">
         <h2 id="k-casting-h" className="k-h2">{book.caster ? 'Spellcasting' : 'Spells'}</h2>
         <div className="k-casting-row">
-          {book.caster && (
-            <>
-              <div className="k-box"><span className="k-vl">Ability</span><span className="k-box-n">{c.spellAbility}</span></div>
-              <div className="k-box"><span className="k-vl">Save DC</span><span className="k-box-n">{c.spellSaveDC}</span></div>
-              <div className="k-box"><span className="k-vl">Spell attack</span><span className="k-box-n">{fmt(c.spellAttack)}</span></div>
-            </>
-          )}
-          {c.cantripCap > 0 && (
-            <div className="k-box"><span className="k-vl">Cantrips</span><span className="k-box-n">{state.chosenCantrips.length}<small> / {c.cantripCap}</small></span></div>
-          )}
-          {c.preparedCap > 0 && (
-            <div className="k-box"><span className="k-vl">Prepared</span><span className="k-box-n">{state.prepared.length}<small> / {c.preparedCap}</small></span></div>
+          {(book.caster || c.cantripCap > 0 || c.preparedCap > 0) && (
+            <div className="k-tiles k-casting-tiles">
+              {book.caster && (
+                <>
+                  <div className="k-stat mine"><span className="k-vl">Save DC</span><b>{c.spellSaveDC}</b></div>
+                  <div className="k-stat"><span className="k-vl">Spell attack</span><b>{fmt(c.spellAttack)}</b></div>
+                  <div className="k-stat"><span className="k-vl">Ability</span><b>{c.spellAbility}</b></div>
+                </>
+              )}
+              {c.cantripCap > 0 && (
+                <div className="k-stat"><span className="k-vl">Cantrips</span><b>{state.chosenCantrips.length}<small> / {c.cantripCap}</small></b></div>
+              )}
+              {c.preparedCap > 0 && (
+                <div className="k-stat"><span className="k-vl">Prepared</span><b>{state.prepared.length}<small> / {c.preparedCap}</small></b></div>
+              )}
+            </div>
           )}
           <div className="k-casting-tools">
             <div className="k-seg" role="group" aria-label="Show spells as">

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { ClassEmblem } from '../ClassEmblem';
-import { CandleLight, Coin, Embers, Parchment, ParchmentPlaque, Pennant, Pips, Plaque, Vial, WaxSeal } from '.';
+import { CandleLight, Coin, DieInput, Embers, Parchment, ParchmentPlaque, Pennant, Pips, Plaque, Vial, WaxSeal } from '.';
 
 const CLASSES = ['', 'druid', 'wizard', 'warlock', 'sorcerer', 'cleric', 'paladin', 'rogue'];
 const ABILITIES = [
@@ -18,6 +18,7 @@ export function KitPage() {
   const [cls, setCls] = useState('druid');
   const [hp, setHp] = useState(22);
   const [temp, setTemp] = useState(0);
+  const [rolled, setRolled] = useState<number | null>(null);
   const [slots, setSlots] = useState(3);
   const [inspired, setInspired] = useState(true);
   const [stampKey, setStampKey] = useState(0);
@@ -54,6 +55,17 @@ export function KitPage() {
           <Coin value="+2" ribbon="Initiative" size={96} ariaLabel="Initiative +2" />
           <Coin value="25" ribbon="Speed" size={96} ariaLabel="Speed 25 feet" />
         </div>
+      </Parchment>
+
+      <Parchment as="section" gilt style={{ padding: '22px 24px', display: 'grid', gap: 16 }}>
+        <h2>Stat tiles and the typed die</h2>
+        <div className="k-strip">
+          <div className="k-stat k-stat-ac"><span className="k-vl">Armour class</span><b>15</b><small>hide + shield</small></div>
+          <div className="k-stat"><span className="k-vl">Initiative</span><b>+2</b><small>DEX</small></div>
+          <div className="k-stat mine"><span className="k-vl">Save DC</span><b>15</b><small>attack +7</small></div>
+        </div>
+        <DieInput id="kit-die" sides={20} label="Your d20" hint="+2" action="Check" onRoll={(face) => setRolled(face)} />
+        <p style={{ margin: 0 }}>{rolled === null ? 'Type a face from 1 to 20.' : `You typed ${rolled}.`}</p>
       </Parchment>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 22 }}>

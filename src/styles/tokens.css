@@ -131,6 +131,16 @@
   --dur-fast: .2s;
   --dur-med: .45s;
   --dur-slow: .9s;
+  /* Shape and spacing: three radii and a 4px scale, so tiles, wells and pills line up across the sheet. */
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-pill: 999px;
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 20px;
+  --s-6: 24px;
 }
 @media (prefers-color-scheme: dark) {
   :root {
