@@ -4,7 +4,9 @@ import { lookup, type Detail as SrdDetail } from '../../lib/api';
 import type { Spellbook } from '../../hooks/useSpellbook';
 import type { PlayApi } from '../../hooks/usePlayState';
 import { spellColour } from '../../lib/spellColour';
+import type { CastOpts } from '../../lib/casting';
 import { SchoolIcon } from '../SchoolIcon';
+import { CastControls } from './CastControls';
 import { Parchment, WaxSeal } from '../kit';
 
 const ROMAN = ['✦', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
@@ -37,6 +39,8 @@ export function SpellDeck({ book, play, spells }: { book: Spellbook; play: PlayA
   const [picked, setPicked] = useState<string | null>(null);
   const pickedAt = useRef(0);
   const [casting, setCasting] = useState<Casting | null>(null);
+  /** A card's second click on a spell that would end another concentration: the detail asks first. */
+  const [ask, setAsk] = useState<{ name: string; key: number; opts: CastOpts } | null>(null);
   const [said, setSaid] = useState('');
   const hand = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
@@ -59,11 +63,12 @@ export function SpellDeck({ book, play, spells }: { book: Spellbook; play: PlayA
 
   const pick = spells.find((s) => s.name === picked) ?? null;
 
-  const doCast = (s: SpellEntry, opts: { slotLevel?: number; free?: boolean } = {}) => {
+  const doCast = (s: SpellEntry, opts: CastOpts = {}) => {
     const used = book.cast(s, opts);
     if (used === null) return;
     setPicked(s.name);
-    setSaid(`Cast ${s.name}${used ? ` with a ${ORD[used]}-level slot` : ''}.`);
+    setAsk(null);
+    setSaid(`Cast ${s.name}${used ? ` with a ${ORD[used]}-level slot` : opts.ritual ? ' as a ritual' : ''}.`);
     if (reducedMotion()) return;
     const school = book.details(s.name)?.school;
     const colour = spellColour(s.name, school);
@@ -71,13 +76,21 @@ export function SpellDeck({ book, play, spells }: { book: Spellbook; play: PlayA
     setCasting({ name: s.name, school, ...colour, key: Date.now() });
     timer.current = setTimeout(() => setCasting(null), CAST_MS);
   };
+  // A card's second click casts the plain way: the lowest free slot, or else as a ritual, or else the free cast.
+  const cardOpts = (s: SpellEntry): CastOpts =>
+    s.level === 0 || book.slotsFor(s.level).length ? {}
+    : book.isRitual(s.name) ? { ritual: true }
+    : s.source === 'Magic Initiate' && !state.goodberryUsed ? { free: true }
+    : {};
   const onCard = (s: SpellEntry) => {
     if (picked !== s.name) {
+      setAsk(null);
       setPicked(s.name);
       pickedAt.current = Date.now();
     } else if (book.castable(s) && Date.now() - pickedAt.current > 450) {
-      // A quick double-click picks; it doesn't also spend a slot.
-      doCast(s);
+      // A quick double-click picks; it doesn't also spend a slot. Ending another concentration asks first, beside the hand.
+      if (book.wouldEnd(s)) setAsk({ name: s.name, key: Date.now(), opts: cardOpts(s) });
+      else doCast(s, cardOpts(s));
     }
   };
 
@@ -152,7 +165,7 @@ export function SpellDeck({ book, play, spells }: { book: Spellbook; play: PlayA
       </Parchment>
 
       <Parchment as="aside" gilt className="k-card k-deck-detail" ref={detail}>
-        {pick ? <Detail s={pick} book={book} play={play} onCast={doCast} /> : <p className="k-hint">Pick a card to read it and cast it.</p>}
+        {pick ? <Detail s={pick} book={book} play={play} onCast={doCast} ask={ask?.name === pick.name ? ask : undefined} onSettle={() => setAsk(null)} /> :<p className="k-hint">Pick a card to read it and cast it.</p>}
         <p className="k-sr" role="status">{said}</p>
       </Parchment>
     </div>
@@ -179,7 +192,14 @@ function useSpellText(name: string): Text {
   return text;
 }
 
-function Detail({ s, book, play, onCast }: { s: SpellEntry; book: Spellbook; play: PlayApi; onCast: (s: SpellEntry, o?: { slotLevel?: number; free?: boolean }) => void }) {
+function Detail({ s, book, play, onCast, ask, onSettle }: {
+  s: SpellEntry;
+  book: Spellbook;
+  play: PlayApi;
+  onCast: (s: SpellEntry, o?: CastOpts) => void;
+  ask?: { key: number; opts: CastOpts };
+  onSettle: () => void;
+}) {
   const d = book.details(s.name);
   const text = useSpellText(s.name);
   const full = text.state === 'done' ? text.detail : null;
@@ -213,22 +233,11 @@ function Detail({ s, book, play, onCast }: { s: SpellEntry; book: Spellbook; pla
         </dl>
       ) : null}
       <div className="k-detail-cast">
-        {s.level === 0 ? (
-          <button className="btn" onClick={() => onCast(s)}>Cast {s.name}</button>
-        ) : slots.length ? (
-          slots.map((l, i) => (
-            <button key={l} className={`btn ${i ? 'ghost' : ''}`} onClick={() => onCast(s, { slotLevel: l })}>
-              {i === 0 && l === s.level ? 'Cast' : 'Upcast'} at {ORD[l]}
-            </button>
-          ))
-        ) : null}
-        {mi && (
-          <button className="btn ghost" disabled={play.state.goodberryUsed} onClick={() => onCast(s, { free: true })} title="Magic Initiate: once per long rest without a slot">
-            {play.state.goodberryUsed ? 'Free cast used' : 'Free cast'}
-          </button>
-        )}
+        <CastControls key={`${s.name}:${ask?.key ?? ''}`} s={s} book={book} freeUsed={play.state.goodberryUsed} onCast={onCast} askFirst={ask?.opts} onSettle={onSettle} />
       </div>
-      {s.level > 0 && !slots.length && !mi && <p className="k-hint">No {ORD[s.level]}-level slots or higher left. A long rest refills them.</p>}
+      {s.level > 0 && !slots.length && !mi && (
+        <p className="k-hint">No {ORD[s.level]}-level slots or higher left. A long rest refills them.{book.isRitual(s.name) ? ' It can still be cast as a ritual.' : ''}</p>
+      )}
       {book.isConc(s.name) && <p className="k-hint">Casting it stamps a concentration seal on the banner until you end it.</p>}
       <div className="k-detail-text">
         {text.state === 'loading' && <p className="k-hint">Reading the spell…</p>}
