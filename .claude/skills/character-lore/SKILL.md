@@ -90,7 +90,7 @@ It's safe to run while the app is open. Afterwards the user only needs to reload
    - **Formatting:** a blank line separates paragraphs. A block where every line starts with `- ` renders
      as a highlighted list.
    - **Lead-ins:** start **every bullet and every trait** with a 2 to 5 word lead-in followed by a colon,
-     e.g. `Too trusting: will negotiate with things that want to eat him.`. The page sets the lead-in in
+     e.g. `Quick to take sides: once he decides who's been wronged, he won't hear otherwise.`. The page sets the lead-in in
      bold so the list can be skimmed. Aim for 3 to 5 personality traits, 2 ideals, 2 bonds and 2 to 3 flaws.
    - **Pronouns:** use the ones the user gives. If they haven't said, use they/them, and never guess from
      the name.
