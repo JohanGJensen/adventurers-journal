@@ -286,8 +286,9 @@ export function armorClassFrom(
   items: { name: string; equipped: boolean }[],
   dexMod: number,
   unarmored: number,
-): { value: number; source: string } {
-  let best: { value: number; source: string } = { value: unarmored, source: 'no armor' };
+): { value: number; source: string; terms: { label: string; value: number }[]; unarmored: boolean } {
+  type Best = { value: number; source: string; terms: { label: string; value: number }[] };
+  let best: Best = { value: unarmored, source: 'no armor', terms: [{ label: 'Unarmored', value: unarmored }] };
   let hasArmor = false;
   for (const item of items) {
     if (!item.equipped) continue;
@@ -296,9 +297,11 @@ export function armorClassFrom(
     const dex = a.kind === 'light' ? dexMod : a.kind === 'medium' ? Math.min(2, dexMod) : 0;
     const value = a.base + dex;
     const source = a.kind === 'heavy' ? item.name : `${item.name} + DEX${a.kind === 'medium' ? ' (max 2)' : ''}`;
-    if (!hasArmor || value > best.value) best = { value, source };
+    const terms = [{ label: item.name, value: a.base }, ...(a.kind === 'heavy' ? [] : [{ label: a.kind === 'medium' ? 'DEX (max 2)' : 'DEX', value: dex }])];
+    if (!hasArmor || value > best.value) best = { value, source, terms };
     hasArmor = true;
   }
   const shield = items.some((x) => x.equipped && isShield(x.name));
-  return shield ? { value: best.value + 2, source: `${best.source} + Shield` } : best;
+  const out = shield ? { value: best.value + 2, source: `${best.source} + Shield`, terms: [...best.terms, { label: 'Shield', value: 2 }] } : best;
+  return { ...out, unarmored: !hasArmor };
 }

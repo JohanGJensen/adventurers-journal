@@ -10,3 +10,4 @@ export { CandleLight } from './CandleLight';
 export { ThemeSwitch } from './ThemeSwitch';
 export { Glyph, type GlyphName } from './Glyph';
 export { DieInput } from './DieInput';
+export { Why } from './Why';

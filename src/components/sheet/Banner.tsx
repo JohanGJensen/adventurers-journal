@@ -6,7 +6,9 @@ import { armorClassFrom, fmt, MAX_LEVEL } from '../../lib/rules';
 import type { CharacterDto } from '../../shared/types';
 import { ClassEmblem } from '../ClassEmblem';
 import { PortraitUpload } from '../PortraitUpload';
-import { DieInput, Glyph, Parchment, Pips, Vial, WaxSeal } from '../kit';
+import { DieInput, Glyph, Parchment, Pips, Vial, WaxSeal, Why } from '../kit';
+import * as why from '../../lib/breakdown';
+import type { Breakdown } from '../../lib/breakdown';
 
 const ORD = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
 
@@ -128,7 +130,8 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
       {c.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join('')}
     </div>
   );
-  const passivePerception = 10 + (c.skills.find((s) => s.name === 'Perception')?.bonus ?? 0);
+  const perception = c.skills.find((s) => s.name === 'Perception');
+  const passivePerception = 10 + (perception?.bonus ?? 0);
   const caster = c.spellAbility !== null;
   const hpLow = state.hp <= c.hitPoints / 2;
   const deathTrack = (key: 'success' | 'fail') => (v: number) =>
@@ -219,16 +222,16 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
         )}
 
         <section className="k-strip" aria-label="Combat numbers">
-          <div className="k-stat k-stat-ac" title={`AC from ${ac.source}. Make armor or a shield active under Inventory to update it.`}>
+          <Why as="div" className="k-stat k-stat-ac" breakdown={why.armorClass(c, inventory.inv.items)}>
             <span className="k-vl">Armour class</span>
             <b>{ac.value}</b>
             <small>{ac.source}</small>
-          </div>
-          <Stat icon="bolt" label="Initiative" value={fmt(c.initiative)} note="DEX" />
-          <Stat icon="arrow" label="Speed" value={c.speed} note="feet" />
-          <Stat icon="star" label="Proficiency" value={`+${c.profBonus}`} note={`level ${c.level}`} />
-          <Stat icon="eye" label="Perception" value={passivePerception} note="passive" />
-          {caster && <Stat icon="spark" label="Spell DC" value={c.spellSaveDC} note={`attack ${fmt(c.spellAttack)}`} />}
+          </Why>
+          <Stat icon="bolt" label="Initiative" value={fmt(c.initiative)} note="DEX" why={why.initiative(c)} />
+          <Stat icon="arrow" label="Speed" value={c.speed} note="feet" why={why.speed(c)} />
+          <Stat icon="star" label="Proficiency" value={`+${c.profBonus}`} note={`level ${c.level}`} why={why.proficiency(c)} />
+          <Stat icon="eye" label="Perception" value={passivePerception} note="passive" why={perception && why.passive(c, perception)} />
+          {caster && <Stat icon="spark" label="Spell DC" value={c.spellSaveDC} note={`attack ${fmt(c.spellAttack)}`} why={why.spellDC(c)} />}
         </section>
 
         <div className="k-res">
@@ -236,7 +239,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
             <div className="k-hp-top">
               <span className="k-vl">Hit points</span>
               <span className={`k-hp-n ${hpLow ? 'low' : ''}`}>{state.hp}</span>
-              <span className="k-hp-max">/ {c.hitPoints}</span>
+              <Why className="k-hp-max" breakdown={why.hitPoints(c)}>/ {c.hitPoints}</Why>
               {state.tempHp > 0 && <span className="k-chip blue">+{state.tempHp} temp</span>}
             </div>
             <Vial value={state.hp} max={c.hitPoints} temp={state.tempHp} />
@@ -283,7 +286,7 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
                   if (e.key === 'Enter' && canSpendHitDie) spendRolledHitDie();
                 }}
               />
-              <small title="Added to your roll">{fmt(c.mods.CON)}</small>
+              <Why breakdown={why.hitDie(c)}><small>{fmt(c.mods.CON)}</small></Why>
               <button className="btn ghost small" disabled={!canSpendHitDie || !validHitDieRoll} onClick={spendRolledHitDie}>Spend</button>
             </span>
             <div className="k-rests">
@@ -382,16 +385,16 @@ const ICONS = {
 } as const;
 
 /** One tile of the combat strip: a label with its icon, the number, and where it comes from. */
-function Stat({ icon, label, value, note }: { icon: keyof typeof ICONS; label: string; value: string | number; note: string }) {
+function Stat({ icon, label, value, note, why: b = null }: { icon: keyof typeof ICONS; label: string; value: string | number; note: string; why?: Breakdown | null | undefined }) {
   return (
-    <div className="k-stat">
+    <Why as="div" className="k-stat" breakdown={b}>
       <span className="k-vl">
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><path d={ICONS[icon]} /></svg>
         {label}
       </span>
       <b>{value}</b>
       <small>{note}</small>
-    </div>
+    </Why>
   );
 }
 
