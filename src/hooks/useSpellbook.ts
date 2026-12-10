@@ -34,7 +34,9 @@ export function useSpellbook(c: Character, play: PlayApi) {
     s.level === 0 || slotFor(s.level) !== null || (s.source === 'Magic Initiate' && !state.goodberryUsed);
 
   /** Casts `s`: at `slotLevel` (defaults to the lowest free), or free via Magic Initiate. Returns the slot used, 0 for a cantrip or free cast, null if it couldn't. */
-  const cast = (s: SpellEntry, opts: { slotLevel?: number; free?: boolean } = {}): number | null => {
+  const cast = (s: SpellEntry, opts: { slotLevel?: number; free?: boolean } = {}): number | null =>
+    play.batch(() => castNow(s, opts));
+  const castNow = (s: SpellEntry, opts: { slotLevel?: number; free?: boolean }): number | null => {
     let used = 0;
     if (s.level > 0) {
       if (opts.free) {

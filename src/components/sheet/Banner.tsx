@@ -76,8 +76,10 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
   const canSpendHitDie = hitDiceLeft > 0 && state.hp < c.hitPoints;
   const spendHitDie = (total: number) => {
     if (hitDiceLeft <= 0) return;
-    play.heal(Math.max(0, total));
-    play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), { type: 'rest', summary: `Spent a hit die (rolled ${total})` });
+    play.batch(() => {
+      play.heal(Math.max(0, total));
+      play.update((s) => ({ hitDiceUsed: s.hitDiceUsed + 1 }), { type: 'rest', summary: `Spent a hit die (rolled ${total})` });
+    });
     setHitDieRoll('');
   };
   const spendRolledHitDie = () => {
