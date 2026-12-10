@@ -31,6 +31,8 @@ describe('auto backups', () => {
   test('a second launch in the same second sorts after the first', () => {
     const at = new Date(2026, 11, 5, 12, 0, 0);
     expect(backupsToPrune([autoBackupName(at, 2), autoBackupName(at), day(4)], 2)).toEqual([day(4)]);
+    expect(backupsToPrune([autoBackupName(at, 2), autoBackupName(at)], 1)).toEqual([autoBackupName(at)]);
+    expect(backupsToPrune([autoBackupName(at, 10), autoBackupName(at, 9)], 1)).toEqual([autoBackupName(at, 9)]);
   });
 
   test('writes an openable backup into the folder and rotates', () => {

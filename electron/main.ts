@@ -75,6 +75,9 @@ const AUTO_BACKUP_DELAY = 5_000;
 
 /** A backup per launch into auto-backups/ next to the DB, keeping the newest 10. Failures are logged, never fatal. */
 function scheduleAutoBackup(db: Db, dbPath: string) {
+  // `bun run dev` restarts Electron on every main or server change against the same DB: backing up each time
+  // would push every real backup out within one session.
+  if (DEV_SERVER) return;
   const dir = join(dirname(dbPath), 'auto-backups');
   const timer = setTimeout(() => {
     try {

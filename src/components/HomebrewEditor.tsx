@@ -138,6 +138,7 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
       if (!draft.name.trim()) toast('Name the subclass before saving it', 'error');
       return;
     }
+    const sent = draft;
     const body = clean(draft);
     setSaving(true);
     const r =
@@ -149,10 +150,13 @@ export function HomebrewEditor({ id, query }: { id: number | 'new'; query: URLSe
     toast(`Saved ${r.data.name}`);
     setSavedId(r.data.id);
     if (then === 'stay') {
-      // What the server stored is now the clean state; keep whatever was typed while saving.
+      // What the server stored (trimmed, normalised) is now the clean state. Adopt it unless more was typed while
+      // saving; comparing to the stored copy would miss its normalising and leave "Unsaved changes" showing.
       const stored = withAllLevels(homebrewBody(r.data));
       setSaved(stored);
-      setDraft((cur) => (cur && sameDraft(cur, stored) ? stored : cur));
+      setDraft((cur) => (cur === sent ? stored : cur));
+      // A new subclass now has an id: point the address at it, so a reload opens it rather than a blank editor.
+      if (savedId === null) navigate(`/homebrew/${r.data.id}${window.location.search}`, true);
     } else if (then === undefined || then === returnTo) leave(r.data.id);
     else navigate(then);
   };
