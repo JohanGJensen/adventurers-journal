@@ -95,4 +95,24 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
 .note-portrait-text strong { font: 600 .82rem Cinzel, Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
 .note-portrait-text small { font-size: .9rem; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
 
+/* Reading a player or NPC note: the portrait itself opens the portrait menu. A quill badge says so; hover or focus
+   shows "Change portrait" over the face. Without any picture, a dashed circle asks for one. */
+.note-image:has(.note-portrait-btn) { display: grid; justify-items: center; gap: 8px; }
+.note-portrait-btn { position: relative; display: block; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; font: inherit; cursor: pointer; }
+.note-portrait-btn:focus-visible { outline: 2px solid var(--gilt); outline-offset: 6px; }
+.note-portrait-btn.busy { cursor: progress; }
+.note-portrait-none { display: block; width: 132px; height: 132px; box-sizing: border-box; border-radius: 50%; border: 2px dashed var(--gilt); background: var(--sunk); }
+.note-portrait-over {
+  position: absolute; inset: 0; border-radius: 50%; display: grid; place-content: center; justify-items: center; gap: 4px; padding: 0 14px;
+  background: radial-gradient(circle, rgb(20 12 4 / 50%), rgb(20 12 4 / 72%)); color: #f7e6c6;
+  font: italic .95rem 'EB Garamond', serif; text-align: center; opacity: 0; transition: opacity .2s;
+}
+.note-portrait-btn:is(:hover, :focus-visible) .note-portrait-over, .note-portrait-btn.busy .note-portrait-over { opacity: 1; }
+.note-portrait-btn.busy .note-portrait-over { animation: sigil-calm 1s ease-in-out infinite alternate; }
+.note-portrait-btn .note-portrait-quill { right: 2px; bottom: 2px; width: 32px; height: 32px; }
+.note-portrait-btn .note-portrait-quill .portrait-upload-icon { width: 17px; height: 17px; }
+.note-portrait-btn:not(.busy):hover .note-portrait-quill { transform: scale(1.1); }
+.note-image figcaption { max-width: 150px; font-size: .88rem; font-style: italic; line-height: 1.25; color: var(--muted); text-align: center; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .note-portrait-over, .note-portrait-quill { transition: none; } .note-portrait-btn.busy .note-portrait-over { animation: none; } }
+
 .note-image-edit label.btn.busy { opacity: .6; cursor: progress; }

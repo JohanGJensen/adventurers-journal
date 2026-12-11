@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
-import { factLine, fallbackImage } from '../src/components/notes/common';
+import { factLine, fallbackImage, portraitInfo } from '../src/components/notes/common';
 import { CREATURES, creatureSlug, FIGURES, matchingStandIns, raceImage, raceSlug, STAND_INS } from '../src/lib/races';
 import { CREATURE_NAMES, SPECIES_NAMES } from '../src/shared/types';
 
@@ -32,6 +32,20 @@ describe('race pictures', () => {
     }
     expect(fallbackImage({ kind: 'npc', fields: {} })).toBe('/fallbacks/npc.png');
     expect(fallbackImage({ kind: 'place', fields: { type: 'town', race: 'Orc' } })).toBe('/fallbacks/place-town.png');
+  });
+
+  test('portrait menu inputs: own picture, then the picked one, then automatic', () => {
+    const npc = { id: 2, kind: 'npc' as const, title: 'Old Wren', fields: { race: 'Human', role: 'ferrywoman' } };
+    expect(portraitInfo(npc, null)).toMatchObject({
+      title: 'Old Wren', subtitle: 'NPC · Human ferrywoman', auto: '/races/human-male.webp', face: '/races/human-male.webp', faceSource: 'Automatic, from the race',
+    });
+    const picked = portraitInfo({ ...npc, fields: { ...npc.fields, picture: 'creatures/orc-chief' } }, null);
+    expect([picked.face, picked.faceSource, picked.auto]).toEqual(['/creatures/orc-chief.webp', 'Orc chief', '/races/human-male.webp']);
+    expect(portraitInfo({ ...npc, fields: { ...npc.fields, picture: 'creatures/orc-chief' } }, '/api/notes/2/image')).toMatchObject({ face: '/api/notes/2/image', faceSource: 'Your picture' });
+    // a player of a race we have no pictures of has no face yet, and the menu still has a heading
+    expect(portraitInfo({ id: 1, kind: 'player', title: ' ', fields: { race: 'Owlfolk', class: 'Bard' } }, null)).toMatchObject({
+      title: 'This player', subtitle: 'Player · Owlfolk Bard', auto: null, face: null, faceSource: 'A journal picture or your own',
+    });
   });
 
   test('the picture choice is not shown as a fact', () => {

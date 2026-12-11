@@ -1,8 +1,7 @@
 import { useMemo, useRef, useState } from 'react';
-import { findStandIn } from '../../lib/races';
 import { normName } from '../../shared/noteLinks';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind, type NoteRef } from '../../shared/types';
-import { fallbackImage, isPortraitKind, kindName, type Draft } from './common';
+import { isPortraitKind, kindName, portraitInfo, type Draft } from './common';
 import { PortraitMenu, type PortraitChoice } from '../PortraitMenu';
 import { Quill } from '../PortraitUpload';
 
@@ -16,6 +15,8 @@ interface Props {
   imageBusy: boolean;
   /** A new image (framed first), or null to remove it; `next` is the draft to save with it. */
   onImage: (file: File | null, next?: Draft) => void;
+  /** A choice from a player's or NPC's portrait menu; saves at once. */
+  onPortrait: (c: PortraitChoice) => void;
   onChange: (d: Draft) => void;
   onSave: () => void;
   onDone: () => void;
@@ -24,7 +25,7 @@ interface Props {
 
 const OPEN_LINK = /\[\[([^[\]\n|]*)$/;
 
-export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, onImage, onChange, onSave, onDone, onDelete }: Props) {
+export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, onImage, onPortrait, onChange, onSave, onDone, onDelete }: Props) {
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => onChange({ ...draft, [k]: v });
   const setField = (k: string, v: string) => onChange({ ...draft, fields: { ...draft.fields, [k]: v } });
   const area = useRef<HTMLTextAreaElement>(null);
@@ -77,26 +78,16 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
 
   // A person's portrait menu offers a picture of its own, any race or creature picture, or Automatic.
   const personPick = isPortraitKind(draft.kind);
-  const auto = fallbackImage({ id: noteId, kind: draft.kind, fields: { ...draft.fields, picture: '' } });
-  const picked = findStandIn(draft.fields.picture);
-  const face = image ?? (personPick ? picked?.src ?? auto : null);
-  const faceSource = image ? 'Your picture' : picked ? picked.label : auto ? 'Automatic, from the race' : 'A journal picture or your own';
+  const { title: menuTitle, subtitle, auto, face, faceSource } = portraitInfo({ id: noteId, ...draft }, image);
   const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' && f.key !== 'picture');
   const closePicker = () => {
     setChoosing(false);
-    chooseButton.current?.focus(); // back inside the form, so leaving it saves the choice like any field
+    chooseButton.current?.focus(); // back inside the form
   };
   const usePortrait = (c: PortraitChoice) => {
     closePicker();
-    if ('file' in c) return onImage(c.file);
-    const next = { ...draft, fields: { ...draft.fields, picture: c.standIn } };
-    // A stand-in only shows without a picture of its own, so choosing one removes that (and saves the choice with it).
-    if (image) onImage(null, next);
-    else onChange(next);
+    onPortrait(c);
   };
-  const subtitle = [kindName(draft.kind), [draft.fields.race, draft.kind === 'npc' ? draft.fields.role : draft.fields.class].filter(Boolean).join(' ')]
-    .filter(Boolean)
-    .join(' · ');
 
   return (
     <form
@@ -165,7 +156,7 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       </div>
       {choosing && (
         <PortraitMenu
-          title={draft.title.trim() || `This ${kindName(draft.kind, true)}`}
+          title={menuTitle}
           subtitle={subtitle}
           race={draft.fields.race}
           image={image}

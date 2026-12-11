@@ -1,8 +1,10 @@
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useRef, useState, type ReactNode } from 'react';
 import { parseBlocks, parseInline, type Inline } from '../../lib/markdown';
 import { resolveName, segmentText, type LinkIndex } from '../../shared/noteLinks';
 import { NOTE_FIELDS, type Note, type NoteKind } from '../../shared/types';
-import { fallbackImage, isPortraitKind, kindName, parseAt } from './common';
+import { PortraitMenu, type PortraitChoice } from '../PortraitMenu';
+import { Quill } from '../PortraitUpload';
+import { fallbackImage, isPortraitKind, kindName, parseAt, portraitInfo } from './common';
 
 export interface LinkHandlers {
   /** The page URL of note `id`, for new-tab opens. */
@@ -122,23 +124,71 @@ interface ViewProps {
   h: LinkHandlers;
   onTag: (tag: string) => void;
   onEdit: () => void;
+  /** For players and NPCs: the portrait opens the portrait menu, and a choice saves at once. */
+  portrait?: { busy: boolean; onChoose: (c: PortraitChoice) => void };
 }
 
-export function NoteView({ note, index, backlinks, h, onTag, onEdit }: ViewProps) {
+export function NoteView({ note, index, backlinks, h, onTag, onEdit, portrait }: ViewProps) {
   const facts = NOTE_FIELDS[note.kind].filter((f) => note.fields[f.key] && !f.editorOnly);
   const image = note.image ?? fallbackImage(note);
+  const [choosing, setChoosing] = useState(false);
+  const opener = useRef<HTMLButtonElement>(null);
+  const info = portrait ? portraitInfo(note, note.image) : null;
+  const close = () => {
+    setChoosing(false);
+    opener.current?.focus();
+  };
+  const img = image ? <img src={image} alt={note.image ? note.title : ''} /> : null;
   return (
     <div className="k-note-spread">
-      <article className={`note-read kind-${note.kind} ${image ? 'has-image' : ''}`}>
-        {image && (
+      <article className={`note-read kind-${note.kind} ${image || portrait ? 'has-image' : ''}`}>
+        {(image || portrait) && (
           // Beside the title (and the facts, when there are any). Without an image of its own the note shows its kind's stand-in.
           <figure
             // A stand-in keeps is-picture (it's not an uploaded portrait); its round frame comes from .is-fallback.
             className={`note-image ${note.image && isPortraitKind(note.kind) ? 'is-portrait' : 'is-picture'} ${note.image ? '' : 'is-fallback'}`}
             style={{ gridRowEnd: facts.length ? 'span 2' : 'span 1' }}
           >
-            <img src={image} alt={note.image ? note.title : ''} />
+            {portrait && info ? (
+              <>
+                <button
+                  ref={opener}
+                  type="button"
+                  className={`note-portrait-btn ${portrait.busy ? 'busy' : ''}`}
+                  aria-label={info.face ? `Change ${info.title}’s portrait` : `Choose a portrait for ${info.title}`}
+                  title={info.face ? 'Change portrait' : 'Choose a portrait'}
+                  // aria-disabled, not disabled: a disabled button drops focus, and focus should stay on the portrait while it saves
+                  aria-disabled={portrait.busy}
+                  onClick={() => !portrait.busy && setChoosing(true)}
+                >
+                  {img ?? <span className="note-portrait-none" aria-hidden />}
+                  <span className="note-portrait-over" aria-hidden>
+                    <Quill />
+                    <span>{portrait.busy ? 'Saving…' : info.face ? 'Change portrait' : 'Choose a portrait'}</span>
+                  </span>
+                  <span className="note-portrait-quill" aria-hidden><Quill /></span>
+                </button>
+                <figcaption>{info.faceSource}</figcaption>
+              </>
+            ) : (
+              img
+            )}
           </figure>
+        )}
+        {portrait && info && choosing && (
+          <PortraitMenu
+            title={info.title}
+            subtitle={info.subtitle}
+            race={note.fields.race}
+            image={note.image}
+            picked={note.fields.picture ?? ''}
+            automatic={info.auto}
+            onUse={(c) => {
+              close();
+              portrait.onChoose(c);
+            }}
+            onClose={close}
+          />
         )}
         <header className="note-read-head">
           <div>
