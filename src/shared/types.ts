@@ -182,11 +182,15 @@ export interface NoteFieldDef {
 
 const CLASS_NAMES = ['Barbarian', 'Bard', 'Cleric', 'Druid', 'Fighter', 'Monk', 'Paladin', 'Ranger', 'Rogue', 'Sorcerer', 'Warlock', 'Wizard'];
 export const SPECIES_NAMES = ['Aasimar', 'Dragonborn', 'Dwarf', 'Elf', 'Gnome', 'Goliath', 'Half-Elf', 'Half-Orc', 'Halfling', 'Human', 'Orc', 'Tiefling'];
+/** Monstrous peoples we have creature pictures of (public/creatures); orcs are a species above. */
+export const CREATURE_NAMES = ['Bugbear', 'Gnoll', 'Goblin', 'Hobgoblin'];
 const RELATIONSHIPS = ['Close friend', 'Friend', 'Ally', 'Mentor', 'Family', 'Partner', 'Rival', 'Distrusted', 'Strangers'];
 const LEVELS = Array.from({ length: 20 }, (_, i) => String(i + 1));
 
 /** Which of the race's two pictures stands in for a person without a portrait. */
 const FIGURE_FIELD: NoteFieldDef = { key: 'figure', label: 'Race picture', options: ['male', 'female'], editorOnly: true };
+/** An NPC's chosen stand-in from every race and creature picture, as `races/<race>-<figure>` or `creatures/<creature>-<role>`. */
+const PICTURE_FIELD: NoteFieldDef = { key: 'picture', label: 'Picture', editorOnly: true };
 
 export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
   note: [],
@@ -213,12 +217,13 @@ export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
   ],
   npc: [
     { key: 'role', label: 'Role' },
-    { key: 'race', label: 'Race', suggest: SPECIES_NAMES },
+    { key: 'race', label: 'Race', suggest: [...SPECIES_NAMES, ...CREATURE_NAMES].sort() },
     { key: 'attitude', label: 'Attitude', options: ['friendly', 'neutral', 'hostile', 'unknown'] },
     { key: 'status', label: 'Status', options: ['alive', 'dead', 'missing', 'unknown'] },
     { key: 'location', label: 'Found at', ref: 'place' },
     { key: 'faction', label: 'Faction', ref: 'faction' },
     FIGURE_FIELD,
+    PICTURE_FIELD,
   ],
   place: [
     { key: 'type', label: 'Type', options: ['city', 'town', 'village', 'dungeon', 'region', 'landmark', 'other'] },

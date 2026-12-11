@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react';
-import { raceSlug } from '../../lib/races';
+import { FIGURES, raceImage, raceSlug } from '../../lib/races';
 import { normName } from '../../shared/noteLinks';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind, type NoteRef } from '../../shared/types';
 import { fallbackImage, isPortraitKind, kindName, type Draft } from './common';
+import { PicturePicker } from './PicturePicker';
 
 interface Props {
   noteId: number;
@@ -26,6 +27,8 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
   const setField = (k: string, v: string) => onChange({ ...draft, fields: { ...draft.fields, [k]: v } });
   const area = useRef<HTMLTextAreaElement>(null);
   const [link, setLink] = useState<{ query: string; at: number; pick: number } | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const chooseButton = useRef<HTMLButtonElement>(null);
 
   const others = useMemo(() => refs.filter((r) => r.id !== noteId), [refs, noteId]);
 
@@ -70,10 +73,17 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
     });
   };
 
-  // A race picture only exists for people of a race we know; choosing between its two waits for that.
-  const hasRacePicture = isPortraitKind(draft.kind) && !!raceSlug(draft.fields.race);
-  const standIn = !image && hasRacePicture ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
-  const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' || standIn);
+  // Without a portrait of its own, an NPC stands in with any race or creature picture (the picker), and a player
+  // with one of its race's two (side by side), once it has a race we have pictures of.
+  const npcPick = !image && draft.kind === 'npc';
+  const figurePick = !image && draft.kind === 'player' && !!raceSlug(draft.fields.race);
+  const shownFigure = FIGURES.find((f) => f === draft.fields.figure) ?? FIGURES[noteId % FIGURES.length];
+  const standIn = npcPick ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
+  const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' && f.key !== 'picture');
+  const closePicker = () => {
+    setChoosing(false);
+    chooseButton.current?.focus(); // back inside the form, so leaving it saves the choice like any field
+  };
 
   return (
     <form
@@ -99,7 +109,35 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       <input className="note-title" aria-label="Title" value={draft.title} onChange={(e) => set('title', e.target.value)} />
       <div className="note-image-edit">
         {image && <img src={image} alt="" className={isPortraitKind(draft.kind) ? 'is-portrait' : 'is-picture'} />}
-        {standIn && <img src={standIn} alt="" className="is-portrait" title="Shown until you add a portrait" />}
+        {npcPick && (
+          <button
+            ref={chooseButton}
+            type="button"
+            className="note-picture-choose"
+            title="Choose the picture shown until you add a portrait"
+            onClick={() => setChoosing(true)}
+          >
+            {standIn && <img src={standIn} alt="" className="is-portrait" />}
+            <span className="btn ghost small">Choose picture</span>
+          </button>
+        )}
+        {figurePick && (
+          <div className="note-figure-pick" role="radiogroup" aria-label="Race picture (shown until you add a portrait)">
+            {FIGURES.map((f) => (
+              <button
+                key={f}
+                type="button"
+                role="radio"
+                aria-checked={shownFigure === f}
+                className={shownFigure === f ? 'sel' : ''}
+                title={`${f === 'male' ? 'Male' : 'Female'} picture, shown until you add a portrait`}
+                onClick={() => setField('figure', f)}
+              >
+                <img src={raceImage(draft.fields.race, f)!} alt={f === 'male' ? 'Male' : 'Female'} className="is-portrait" />
+              </button>
+            ))}
+          </div>
+        )}
         <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
           {imageBusy ? 'Saving…' : image ? 'Change image' : isPortraitKind(draft.kind) ? 'Add portrait' : 'Add image'}
           <input
@@ -120,15 +158,27 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
           </button>
         )}
       </div>
+      {choosing && (
+        <PicturePicker
+          race={draft.fields.race}
+          picked={draft.fields.picture ?? ''}
+          automatic={fallbackImage({ id: noteId, kind: draft.kind, fields: { ...draft.fields, picture: '' } })}
+          onPick={(id) => {
+            setField('picture', id);
+            closePicker();
+          }}
+          onClose={closePicker}
+        />
+      )}
 
-      {NOTE_FIELDS[draft.kind].length > 0 && (
+      {fields.length > 0 && (
         <div className="note-field-grid">
           {fields.map((f) => (
             <label key={f.key}>
               <span>{f.label}</span>
               {f.options ? (
                 <select value={draft.fields[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)}>
-                  <option value="">{f.key === 'figure' ? 'Either' : '—'}</option>
+                  <option value="">—</option>
                   {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
               ) : (

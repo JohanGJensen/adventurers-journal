@@ -70,4 +70,28 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
 .note-image-edit img.is-portrait { border-radius: 50%; }
 .note-image-edit img.is-picture { border-radius: 8px; }
 .note-image-edit label.btn { cursor: pointer; }
+/* An NPC's stand-in: its picture opens the picker. A player's: its race's two pictures, the shown one ringed. */
+.note-picture-choose { display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.note-picture-choose:hover img { box-shadow: 0 0 0 2px var(--accent); }
+.note-picture-choose:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 999px; }
+.note-figure-pick { display: flex; gap: 6px; }
+.note-figure-pick button { padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; }
+.note-figure-pick button img { display: block; }
+.note-figure-pick button:not(.sel) img { filter: saturate(.55); opacity: .7; }
+.note-figure-pick button:hover img { opacity: 1; }
+.note-figure-pick button.sel img { border-color: transparent; box-shadow: 0 0 0 2px var(--accent); }
+.note-figure-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.dialog.picture-picker { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); grid-template-rows: auto auto minmax(0, 1fr) auto; justify-items: stretch; }
+.picture-picker-body { overflow-y: auto; display: grid; gap: 14px; padding: 2px 4px 4px 2px; }
+.picture-picker-body h3 { margin: 0 0 6px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.picture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
+.picture-choice { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 4px 4px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: .75rem; line-height: 1.2; text-align: center; cursor: pointer; }
+.picture-choice img, .picture-none { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--gilt); }
+.picture-none { background: var(--sunk); }
+.picture-choice:hover { border-color: var(--line); color: var(--ink); }
+.picture-choice.sel { color: var(--accent); background: var(--accent-soft); }
+.picture-choice.sel img, .picture-choice.sel .picture-none { box-shadow: 0 0 0 3px var(--accent); }
+.picture-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+@media (max-width: 420px) { .dialog.tome.picture-picker { padding: 24px 16px 16px; } }
 .note-image-edit label.btn.busy { opacity: .6; cursor: progress; }
