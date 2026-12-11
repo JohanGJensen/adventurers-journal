@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { factLine, fallbackImage } from '../src/components/notes/common';
-import { FIGURES, raceImage, raceSlug } from '../src/lib/races';
-import { SPECIES_NAMES } from '../src/shared/types';
+import { CREATURES, creatureSlug, FIGURES, matchingStandIns, raceImage, raceSlug, STAND_INS } from '../src/lib/races';
+import { CREATURE_NAMES, SPECIES_NAMES } from '../src/shared/types';
 
 describe('race pictures', () => {
   test('every race the app names has both pictures', () => {
@@ -26,7 +26,7 @@ describe('race pictures', () => {
     // no choice: one or the other by note, always the same for the same note
     expect(fallbackImage({ id: 2, kind: 'npc', fields: { race: 'Orc' } })).toBe('/races/orc-male.webp');
     expect(fallbackImage({ id: 3, kind: 'npc', fields: { race: 'Orc' } })).toBe('/races/orc-female.webp');
-    for (const race of ['Bugbear', '']) {
+    for (const race of ['Owlbear', '']) {
       expect(fallbackImage({ id: 1, kind: 'npc', fields: { race } })).toBe('/fallbacks/npc.png');
       expect(fallbackImage({ id: 1, kind: 'player', fields: { race } })).toBeNull();
     }
@@ -36,5 +36,51 @@ describe('race pictures', () => {
 
   test('the picture choice is not shown as a fact', () => {
     expect(factLine({ kind: 'npc', fields: { race: 'Orc', figure: 'male' } })).toBe('Orc');
+    expect(factLine({ kind: 'npc', fields: { race: 'Orc', picture: 'creatures/orc-chief' } })).toBe('Orc');
+  });
+});
+
+describe('creature pictures and the NPC picture choice', () => {
+  test('every stand-in picture exists, and ids are unique', () => {
+    for (const s of STAND_INS) expect([s.id, existsSync(join(import.meta.dir, '../public', s.src))]).toEqual([s.id, true]);
+    expect(new Set(STAND_INS.map((s) => s.id)).size).toBe(STAND_INS.length);
+    expect(STAND_INS.filter((s) => s.group === 'race').length).toBe(SPECIES_NAMES.length * FIGURES.length);
+  });
+
+  test('every creature the Race field suggests has pictures', () => {
+    for (const n of CREATURE_NAMES) expect([n, CREATURES[creatureSlug(n)!]?.length > 0]).toEqual([n, true]);
+  });
+
+  test('free text finds its creature, whole words only', () => {
+    const cases: [string | undefined, string | null][] = [
+      ['Goblin', 'goblin'], ['goblin boss', 'goblin'], ['Hobgoblin', 'hobgoblin'], ['Bugbear', 'bugbear'], ['Gnoll', 'gnoll'],
+      ['Orc', 'orc'], ['Goblins', null], ['Elf', null], ['', null], [undefined, null],
+    ];
+    for (const [text, slug] of cases) expect([text, creatureSlug(text)]).toEqual([text, slug]);
+  });
+
+  test('a picked picture wins, for NPCs and players; an unknown one is ignored', () => {
+    expect(fallbackImage({ id: 1, kind: 'npc', fields: { race: 'Elf', picture: 'creatures/goblin-shaman' } })).toBe('/creatures/goblin-shaman.webp');
+    expect(fallbackImage({ id: 1, kind: 'npc', fields: { picture: 'races/dwarf-female' } })).toBe('/races/dwarf-female.webp');
+    expect(fallbackImage({ id: 1, kind: 'npc', fields: { race: 'Orc', figure: 'male', picture: 'creatures/../x' } })).toBe('/races/orc-male.webp');
+    expect(fallbackImage({ id: 1, kind: 'player', fields: { race: 'Orc', figure: 'male', picture: 'creatures/orc-chief' } })).toBe('/creatures/orc-chief.webp');
+    // places and the rest never wear a person's picture
+    expect(fallbackImage({ id: 1, kind: 'place', fields: { type: 'town', picture: 'creatures/orc-chief' } })).toBe('/fallbacks/place-town.png');
+  });
+
+  test('a creature NPC gets one of its roles, the same one for the same note', () => {
+    const goblins = CREATURES.goblin.map((r) => `/creatures/goblin-${r}.webp`);
+    const seen = [0, 1, 2].map((id) => fallbackImage({ id, kind: 'npc', fields: { race: 'Goblin' } }));
+    expect(new Set(seen)).toEqual(new Set(goblins));
+    expect(fallbackImage({ id: 1, kind: 'npc', fields: { race: 'Goblin' } })).toBe(seen[1]);
+    // an orc keeps its race pictures until the chief is picked
+    expect(fallbackImage({ id: 0, kind: 'npc', fields: { race: 'Orc' } })).toBe('/races/orc-male.webp');
+  });
+
+  test('the matching pictures come from the race and the creature', () => {
+    expect(matchingStandIns('Orc').map((s) => s.id)).toEqual(['races/orc-male', 'races/orc-female', 'creatures/orc-chief']);
+    expect(matchingStandIns('Wood Elf').map((s) => s.id)).toEqual(['races/elf-male', 'races/elf-female']);
+    expect(matchingStandIns('Goblin').length).toBe(CREATURES.goblin.length);
+    expect(matchingStandIns('Owlbear')).toEqual([]);
   });
 });

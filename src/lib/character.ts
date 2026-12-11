@@ -1,5 +1,5 @@
 import { CLASS_FEATURES, LAND_SUBCLASS, LAND_TYPES, type Feature } from '../data/supplement';
-import { raceImage } from './races';
+import { findStandIn, raceImage } from './races';
 import {
   homebrewIndex,
   type AbilityBonus,
@@ -58,6 +58,10 @@ export interface Character {
   portrait: string | null;
   /** the chosen race picture, shown when there's no portrait */
   standIn: string | null;
+  /** the stand-in picked in the portrait menu (a STAND_INS id), if any */
+  picture: string | null;
+  /** what stands in without a picked one: the race picture of the chosen figure */
+  autoStandIn: string | null;
   race: string;
   className: string;
   level: number;
@@ -328,7 +332,9 @@ export function buildCharacter(
   return {
     name: data.characterName,
     portrait: extras.portrait ?? null,
-    standIn: extras.figure ? raceImage(raceLabel, extras.figure) : null,
+    standIn: findStandIn(extras.picture)?.src ?? (extras.figure ? raceImage(raceLabel, extras.figure) : null),
+    picture: findStandIn(extras.picture) ? extras.picture! : null,
+    autoStandIn: extras.figure ? raceImage(raceLabel, extras.figure) : null,
     race: raceLabel,
     className: titleCase(cls.value),
     classKey: cls.value,

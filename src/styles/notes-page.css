@@ -66,8 +66,33 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
   .note-read.has-image > .note-image { grid-column: 1; grid-row: auto !important; justify-self: center; }
 }
 .note-image-edit { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.note-image-edit img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); }
-.note-image-edit img.is-portrait { border-radius: 50%; }
-.note-image-edit img.is-picture { border-radius: 8px; }
+.note-image-edit > img { width: 56px; height: 56px; object-fit: cover; border: 1px solid var(--line); }
+.note-image-edit > img.is-portrait { border-radius: 50%; }
+.note-image-edit > img.is-picture { border-radius: 8px; }
 .note-image-edit label.btn { cursor: pointer; }
+/* A person's portrait: one gilt-edged plate, the face in a medallion with a quill, opening the portrait menu. */
+.note-portrait-trigger {
+  display: inline-flex; align-items: center; gap: 14px; padding: 6px 20px 6px 6px; border-radius: 999px; cursor: pointer;
+  border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: inherit; text-align: left;
+  box-shadow: inset 0 1px 0 var(--sheen), 0 1px 2px rgb(0 0 0 / 8%); transition: border-color .15s, box-shadow .15s, background .15s;
+}
+.note-portrait-trigger:hover:not(:disabled) { border-color: var(--gilt); box-shadow: inset 0 1px 0 var(--sheen), 0 3px 10px rgb(0 0 0 / 14%); }
+.note-portrait-trigger:focus-visible { outline: 2px solid var(--gilt); outline-offset: 3px; }
+.note-portrait-trigger.busy { cursor: progress; opacity: .7; }
+.note-portrait-face { position: relative; flex: none; width: 64px; height: 64px; }
+.note-portrait-face > img, .note-portrait-empty {
+  display: block; width: 100%; height: 100%; box-sizing: border-box; border-radius: 50%; object-fit: cover;
+  border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--gilt);
+}
+.note-portrait-empty { border-style: dashed; border-color: var(--gilt); background: var(--sunk); box-shadow: none; }
+.note-portrait-quill {
+  position: absolute; right: -4px; bottom: -4px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%;
+  border: 1px solid var(--gilt); background: var(--card); color: var(--accent); box-shadow: var(--shadow); transition: transform .15s;
+}
+.note-portrait-quill .portrait-upload-icon { width: 15px; height: 15px; filter: none; }
+.note-portrait-trigger:hover:not(:disabled) .note-portrait-quill { transform: scale(1.1); }
+.note-portrait-text { display: grid; gap: 1px; min-width: 0; }
+.note-portrait-text strong { font: 600 .82rem Cinzel, Georgia, serif; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.note-portrait-text small { font-size: .9rem; font-style: italic; color: var(--muted); overflow-wrap: anywhere; }
+
 .note-image-edit label.btn.busy { opacity: .6; cursor: progress; }

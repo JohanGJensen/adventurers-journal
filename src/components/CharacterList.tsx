@@ -206,7 +206,17 @@ function Hero({ c, v, campaigns, onSaved, onAssign, onRemove }: { c: CharacterSu
             <CandleLight />
           </span>
         </a>
-        <PortraitUpload characterId={c.id} name={c.name} hasPortrait={!!c.portrait} onSaved={onSaved} variant="badge" />
+        <PortraitUpload
+          characterId={c.id}
+          name={c.name}
+          subtitle={c.subtitle}
+          portrait={c.portrait}
+          race={c.race}
+          picture={c.picture}
+          automatic={c.autoStandIn}
+          onSaved={onSaved}
+          variant="badge"
+        />
       </span>
       <span className="k-hero-pennant" aria-hidden="true">
         <ClassEmblem classKey={c.classKey} className="emblem" />

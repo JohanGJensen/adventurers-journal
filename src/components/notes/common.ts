@@ -1,4 +1,4 @@
-import { FIGURES, raceImage } from '../../lib/races';
+import { CREATURES, creatureImage, creatureSlug, findStandIn, FIGURES, raceImage } from '../../lib/races';
 import { NOTE_FIELDS, NOTE_KIND_LABELS, type Note, type NoteKind, type NoteRef } from '../../shared/types';
 
 /** The editable copy of a note. Aliases and tags are edited as comma-separated text. */
@@ -64,15 +64,21 @@ const SETTLEMENTS = ['city', 'town', 'village'];
 
 /**
  * The stand-in picture for a note without its own (public/fallbacks). A city, town or village gets its own
- * picture; any other place gets a landmark. NPCs and players get their race's picture: the chosen one of its
- * two, or else either, by note id, so a list is a mix. Without a race we have a picture of, an NPC gets the
+ * picture; any other place gets a landmark. A person shows the picture picked for it, if any. NPCs and players
+ * get their race's picture: the chosen one of its two, or else either, by note id, so a list is a mix. An NPC
+ * of a creature we have pictures of gets one of its roles, by note id. Without any of those, an NPC gets the
  * hooded figure and a player (a real person's character) nothing.
  */
 export const fallbackImage = (r: Pick<NoteRef, 'kind' | 'fields'> & { id?: number }): string | null => {
   if (isPortraitKind(r.kind)) {
-    const figure = FIGURES.find((f) => f === r.fields.figure) ?? FIGURES[(r.id ?? 0) % FIGURES.length];
+    const picked = findStandIn(r.fields.picture);
+    if (picked) return picked.src;
+    const id = r.id ?? 0;
+    const figure = FIGURES.find((f) => f === r.fields.figure) ?? FIGURES[id % FIGURES.length];
     const race = raceImage(r.fields.race, figure);
     if (race || r.kind === 'player') return race;
+    const creature = creatureSlug(r.fields.race);
+    if (creature) return creatureImage(creature, CREATURES[creature][id % CREATURES[creature].length]);
   }
   const t = r.fields.type ?? '';
   if (r.kind === 'place') return `/fallbacks/place-${SETTLEMENTS.includes(t) ? t : 'landmark'}.png`;

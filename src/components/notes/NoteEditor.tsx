@@ -1,8 +1,10 @@
 import { useMemo, useRef, useState } from 'react';
-import { raceSlug } from '../../lib/races';
+import { findStandIn } from '../../lib/races';
 import { normName } from '../../shared/noteLinks';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind, type NoteRef } from '../../shared/types';
 import { fallbackImage, isPortraitKind, kindName, type Draft } from './common';
+import { PortraitMenu, type PortraitChoice } from '../PortraitMenu';
+import { Quill } from '../PortraitUpload';
 
 interface Props {
   noteId: number;
@@ -12,7 +14,8 @@ interface Props {
   /** The saved image (undefined while unknown); changing it saves at once, outside the draft. */
   image: string | null | undefined;
   imageBusy: boolean;
-  onImage: (file: File | null) => void;
+  /** A new image (framed first), or null to remove it; `next` is the draft to save with it. */
+  onImage: (file: File | null, next?: Draft) => void;
   onChange: (d: Draft) => void;
   onSave: () => void;
   onDone: () => void;
@@ -26,6 +29,8 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
   const setField = (k: string, v: string) => onChange({ ...draft, fields: { ...draft.fields, [k]: v } });
   const area = useRef<HTMLTextAreaElement>(null);
   const [link, setLink] = useState<{ query: string; at: number; pick: number } | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const chooseButton = useRef<HTMLButtonElement>(null);
 
   const others = useMemo(() => refs.filter((r) => r.id !== noteId), [refs, noteId]);
 
@@ -70,10 +75,28 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
     });
   };
 
-  // A race picture only exists for people of a race we know; choosing between its two waits for that.
-  const hasRacePicture = isPortraitKind(draft.kind) && !!raceSlug(draft.fields.race);
-  const standIn = !image && hasRacePicture ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
-  const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' || standIn);
+  // A person's portrait menu offers a picture of its own, any race or creature picture, or Automatic.
+  const personPick = isPortraitKind(draft.kind);
+  const auto = fallbackImage({ id: noteId, kind: draft.kind, fields: { ...draft.fields, picture: '' } });
+  const picked = findStandIn(draft.fields.picture);
+  const face = image ?? (personPick ? picked?.src ?? auto : null);
+  const faceSource = image ? 'Your picture' : picked ? picked.label : auto ? 'Automatic, from the race' : 'A journal picture or your own';
+  const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' && f.key !== 'picture');
+  const closePicker = () => {
+    setChoosing(false);
+    chooseButton.current?.focus(); // back inside the form, so leaving it saves the choice like any field
+  };
+  const usePortrait = (c: PortraitChoice) => {
+    closePicker();
+    if ('file' in c) return onImage(c.file);
+    const next = { ...draft, fields: { ...draft.fields, picture: c.standIn } };
+    // A stand-in only shows without a picture of its own, so choosing one removes that (and saves the choice with it).
+    if (image) onImage(null, next);
+    else onChange(next);
+  };
+  const subtitle = [kindName(draft.kind), [draft.fields.race, draft.kind === 'npc' ? draft.fields.role : draft.fields.class].filter(Boolean).join(' ')]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <form
@@ -98,37 +121,69 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       </div>
       <input className="note-title" aria-label="Title" value={draft.title} onChange={(e) => set('title', e.target.value)} />
       <div className="note-image-edit">
-        {image && <img src={image} alt="" className={isPortraitKind(draft.kind) ? 'is-portrait' : 'is-picture'} />}
-        {standIn && <img src={standIn} alt="" className="is-portrait" title="Shown until you add a portrait" />}
-        <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
-          {imageBusy ? 'Saving…' : image ? 'Change image' : isPortraitKind(draft.kind) ? 'Add portrait' : 'Add image'}
-          <input
-            type="file"
-            accept="image/*"
-            className="visually-hidden"
+        {personPick ? (
+          <button
+            ref={chooseButton}
+            type="button"
+            className={`note-portrait-trigger ${imageBusy ? 'busy' : ''}`}
             disabled={imageBusy}
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = '';
-              if (f) onImage(f);
-            }}
-          />
-        </label>
+            onClick={() => setChoosing(true)}
+          >
+            <span className="note-portrait-face">
+              {face ? <img src={face} alt="" /> : <span className="note-portrait-empty" aria-hidden />}
+              <span className="note-portrait-quill" aria-hidden><Quill /></span>
+            </span>
+            <span className="note-portrait-text">
+              <strong>{imageBusy ? 'Saving…' : face ? 'Change portrait' : 'Choose a portrait'}</strong>
+              <small>{faceSource}</small>
+            </span>
+          </button>
+        ) : (
+          <>
+            {image && <img src={image} alt="" className="is-picture" />}
+            <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
+              {imageBusy ? 'Saving…' : image ? 'Change image' : 'Add image'}
+              <input
+                type="file"
+                accept="image/*"
+                className="visually-hidden"
+                disabled={imageBusy}
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (f) onImage(f);
+                }}
+              />
+            </label>
+          </>
+        )}
         {image && !imageBusy && (
           <button type="button" className="btn ghost small danger-text" onClick={() => onImage(null)}>
-            Remove image
+            {personPick ? 'Remove portrait' : 'Remove image'}
           </button>
         )}
       </div>
+      {choosing && (
+        <PortraitMenu
+          title={draft.title.trim() || `This ${kindName(draft.kind, true)}`}
+          subtitle={subtitle}
+          race={draft.fields.race}
+          image={image}
+          picked={draft.fields.picture ?? ''}
+          automatic={auto}
+          onUse={usePortrait}
+          onClose={closePicker}
+        />
+      )}
 
-      {NOTE_FIELDS[draft.kind].length > 0 && (
+      {fields.length > 0 && (
         <div className="note-field-grid">
           {fields.map((f) => (
             <label key={f.key}>
               <span>{f.label}</span>
               {f.options ? (
                 <select value={draft.fields[f.key] ?? ''} onChange={(e) => setField(f.key, e.target.value)}>
-                  <option value="">{f.key === 'figure' ? 'Either' : '—'}</option>
+                  <option value="">—</option>
                   {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
                 </select>
               ) : (

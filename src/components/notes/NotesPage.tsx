@@ -248,8 +248,12 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
 
   const [imageBusy, setImageBusy] = useState(false);
   const picker = usePortraitPicker();
-  /** Adds, replaces or (null) removes the open note's image. Saves straight away, after any pending text edits. */
-  const setImage = async (file: File | null) => {
+  /** Adds, replaces or (null) removes the open note's image. Saves straight away, after any pending edits (or `next`). */
+  const setImage = async (file: File | null, next?: Draft) => {
+    if (next) {
+      draftRef.current = next; // save() below reads it before the re-render
+      setDraft(next);
+    }
     const id = currentId.current;
     const n = current;
     if (id === null || !n) return;
@@ -419,7 +423,7 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
               savedState={saved.current && sameDraft(draft, saved.current) ? 'saved' : 'dirty'}
               image={current.image}
               imageBusy={imageBusy}
-              onImage={(f) => void setImage(f)}
+              onImage={(f, next) => void setImage(f, next)}
               onChange={setDraft}
               onSave={() => void save()}
               onDone={() => void done()}

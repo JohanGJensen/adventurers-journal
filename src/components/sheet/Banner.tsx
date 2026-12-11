@@ -143,7 +143,16 @@ export function Banner({ c, play, inventory, characterId, onPortraitSaved, onLev
       <Parchment as="header" gilt className="k-banner" ref={ref}>
         <div className="k-banner-who">
           <div className="k-portrait-wrap">
-            <PortraitUpload characterId={characterId} name={c.name} hasPortrait={!!c.portrait} onSaved={onPortraitSaved}>
+            <PortraitUpload
+              characterId={characterId}
+              name={c.name}
+              subtitle={`${c.race} · ${c.className} ${c.level}`}
+              portrait={c.portrait}
+              race={c.race}
+              picture={c.picture}
+              automatic={c.autoStandIn}
+              onSaved={onPortraitSaved}
+            >
               {portrait}
             </PortraitUpload>
             <span className="k-portrait-badge" aria-hidden="true"><ClassEmblem classKey={c.classKey} className="emblem" /></span>

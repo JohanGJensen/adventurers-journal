@@ -92,7 +92,9 @@ It's safe to run while the app is open. Afterwards the user only needs to reload
    ```
 
    - **Fields:** only the kind's keys from `kinds`, and pick-list fields only with their listed values.
-     Leave out a field that's unknown, rather than guessing.
+     Leave out a field that's unknown, rather than guessing. Leave out `figure` and `picture` too: the user
+     chooses the stand-in picture in the app. An NPC whose race is a creature we have pictures of (Goblin,
+     Hobgoblin, Bugbear, Gnoll) gets one of them, so name the creature in `race`.
    - **Body:** markdown, about **150 to 300 words**. Short paragraphs; a block where every line starts with
      `- ` is a list. Start every bullet with a 2 to 5 word lead-in and a colon. End with `## Open questions`:
      hooks and the things the DM will decide.
