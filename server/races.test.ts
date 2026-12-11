@@ -59,11 +59,13 @@ describe('creature pictures and the NPC picture choice', () => {
     for (const [text, slug] of cases) expect([text, creatureSlug(text)]).toEqual([text, slug]);
   });
 
-  test('a picked picture wins; an unknown one is ignored; players never use it', () => {
+  test('a picked picture wins, for NPCs and players; an unknown one is ignored', () => {
     expect(fallbackImage({ id: 1, kind: 'npc', fields: { race: 'Elf', picture: 'creatures/goblin-shaman' } })).toBe('/creatures/goblin-shaman.webp');
     expect(fallbackImage({ id: 1, kind: 'npc', fields: { picture: 'races/dwarf-female' } })).toBe('/races/dwarf-female.webp');
     expect(fallbackImage({ id: 1, kind: 'npc', fields: { race: 'Orc', figure: 'male', picture: 'creatures/../x' } })).toBe('/races/orc-male.webp');
-    expect(fallbackImage({ id: 1, kind: 'player', fields: { race: 'Orc', figure: 'male', picture: 'creatures/orc-chief' } })).toBe('/races/orc-male.webp');
+    expect(fallbackImage({ id: 1, kind: 'player', fields: { race: 'Orc', figure: 'male', picture: 'creatures/orc-chief' } })).toBe('/creatures/orc-chief.webp');
+    // places and the rest never wear a person's picture
+    expect(fallbackImage({ id: 1, kind: 'place', fields: { type: 'town', picture: 'creatures/orc-chief' } })).toBe('/fallbacks/place-town.png');
   });
 
   test('a creature NPC gets one of its roles, the same one for the same note', () => {

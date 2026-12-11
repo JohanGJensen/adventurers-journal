@@ -1,7 +1,7 @@
 import { getCampaign } from '../campaigns';
 import { getCharacter, insertCharacter, listCharacters } from '../characters';
 import { body, HttpError, intParam, json, type Route } from '../http';
-import { asExtras, asPortrait, bad, isObj, optCampaignId } from '../validate';
+import { asExtras, asPicture, asPortrait, bad, isObj, optCampaignId } from '../validate';
 import { buildCharacter } from '../../src/lib/character';
 
 export const characterRoutes: Route[] = [
@@ -37,6 +37,11 @@ export const characterRoutes: Route[] = [
         const { portrait: _removed, ...rest } = extras;
         extras = rest;
       } else if (p.portrait !== undefined) extras = { ...extras, portrait: asPortrait(p.portrait) };
+      // `picture` likewise changes just the stand-in picked in the portrait menu (null: back to automatic).
+      if (p.picture === null) {
+        const { picture: _removed, ...rest } = extras;
+        extras = rest;
+      } else if (p.picture !== undefined) extras = { ...extras, picture: asPicture(p.picture) };
       try {
         buildCharacter(current.sheet, extras, current.levels, current.homebrew);
       } catch (e) {

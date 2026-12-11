@@ -56,15 +56,18 @@ export function listCharacters(db: Db): CharacterSummary[] {
     let subtitle = '';
     let classKey: string | null = null;
     let standIn: string | null = null;
+    let race = '';
+    let picture: string | null = null;
+    let autoStandIn: string | null = null;
     try {
       const c = deriveDto(dto);
       subtitle = `${c.race} · ${c.className} ${c.level}`;
       classKey = c.classKey;
-      standIn = c.standIn;
+      ({ standIn, race, picture, autoStandIn } = c);
     } catch {
       subtitle = 'Invalid sheet';
     }
-    return { id: r.id, name: r.name, campaignId: r.campaign_id, seedKey: r.seed_key, portrait: dto.extras.portrait ?? null, standIn, subtitle, classKey };
+    return { id: r.id, name: r.name, campaignId: r.campaign_id, seedKey: r.seed_key, portrait: dto.extras.portrait ?? null, standIn, race, picture, autoStandIn, subtitle, classKey };
   });
 }
 

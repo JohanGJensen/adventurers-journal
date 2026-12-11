@@ -1,9 +1,9 @@
-// The portrait menu for an NPC: the chosen picture large on the left, and on the right every race picture (the
-// ones characters get) and creature picture, a tile for a picture from the computer, and Automatic. Nothing
-// changes until "Use portrait".
+// The portrait menu, for heroes, players and NPCs: the chosen picture large on the left, and on the right a tile
+// for a picture from the computer, Automatic, and every race picture (the ones characters get) and creature
+// picture. Nothing changes until "Use portrait".
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { matchingStandIns, STAND_INS, standIn, type StandIn } from '../../lib/races';
+import { findStandIn, matchingStandIns, STAND_INS, type StandIn } from '../lib/races';
 
 /** What "Use portrait" hands back: a file to frame and save, or a stand-in id ('' = automatic). */
 export type PortraitChoice = { file: File } | { standIn: string };
@@ -31,9 +31,9 @@ const OWN = 'own';
 const FILE = 'file';
 const keyOf = (s: Sel) => ('own' in s ? OWN : 'file' in s ? FILE : `id:${s.id}`);
 
-export function PicturePicker({ title, subtitle, race, image, picked, automatic, onUse, onClose }: Props) {
+export function PortraitMenu({ title, subtitle, race, image, picked, automatic, onUse, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
-  const [sel, setSel] = useState<Sel>(image ? { own: true } : { id: standIn(picked) ? picked : '' });
+  const [sel, setSel] = useState<Sel>(image ? { own: true } : { id: findStandIn(picked) ? picked : '' });
   const [file, setFile] = useState<{ file: File; url: string } | null>(null);
   const matches = useMemo(() => matchingStandIns(race), [race]);
   const [filter, setFilter] = useState<Filter>('all');
@@ -74,8 +74,8 @@ export function PicturePicker({ title, subtitle, race, image, picked, automatic,
   const preview =
     'own' in sel ? { src: image ?? null, label: title, source: 'Your picture' }
     : 'file' in sel ? { src: file?.url ?? null, label: file?.file.name ?? '', source: 'From your computer' }
-    : sel.id ? { src: standIn(sel.id)!.src, label: standIn(sel.id)!.label, source: standIn(sel.id)!.group === 'race' ? 'Race picture' : 'Creature picture' }
-    : { src: automatic, label: 'Automatic', source: 'Follows the race' };
+    : sel.id ? { src: findStandIn(sel.id)!.src, label: findStandIn(sel.id)!.label, source: findStandIn(sel.id)!.group === 'race' ? 'Race picture' : 'Creature picture' }
+    : { src: automatic, label: 'Automatic', source: automatic ? 'Follows the race' : 'No picture' };
 
   const use = () => {
     if ('own' in sel) return onClose(); // unchanged
@@ -108,8 +108,8 @@ export function PicturePicker({ title, subtitle, race, image, picked, automatic,
             <span className="muted">{preview.source}</span>
           </div>
           <div className="portrait-menu-actions">
-            <button type="button" className="btn" onClick={use} disabled={'file' in sel && !file}>Use portrait</button>
-            <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
+            <button type="button" className="portrait-menu-use" onClick={use} disabled={'file' in sel && !file}>Use portrait</button>
+            <button type="button" className="portrait-menu-cancel" onClick={onClose}>Cancel</button>
           </div>
         </aside>
 
@@ -128,15 +128,16 @@ export function PicturePicker({ title, subtitle, race, image, picked, automatic,
 
           <div className="portrait-menu-filters" role="radiogroup" aria-label="Show">
             {filters.map(([k, label, n]) => (
-              <button key={k} type="button" role="radio" aria-checked={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>
-                {label} · {n}
+              <button key={k} type="button" role="radio" aria-checked={filter === k} onClick={() => setFilter(k)}>
+                {label}
+                <span className="portrait-menu-count">{n}</span>
               </button>
             ))}
           </div>
 
           <div className="portrait-grid" role="radiogroup" aria-label="Portraits">
-            <label className={`portrait-tile portrait-upload ${selKey === FILE || selKey === OWN ? 'sel' : ''}`}>
-              <span className="portrait-upload-ring">
+            <label className={`portrait-tile portrait-tile-upload ${selKey === FILE || selKey === OWN ? 'sel' : ''}`}>
+              <span className="portrait-tile-ring">
                 {file ? <img src={file.url} alt="" /> : image ? <img src={image} alt="" /> : (
                   <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                     <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />

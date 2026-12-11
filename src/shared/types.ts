@@ -54,6 +54,8 @@ export interface CharacterExtras {
   portrait?: string;
   /** which of the race's two pictures stands in while there's no portrait */
   figure?: 'male' | 'female';
+  /** a stand-in picked from every race and creature picture (lib/races STAND_INS id); wins over `figure` */
+  picture?: string;
   /** always-known spells from race, feats etc. */
   bonusSpells?: SpellEntry[];
   /** extra class cantrips (e.g. Druid Primal Order: Magician) */
@@ -125,6 +127,10 @@ export interface CharacterSummary {
   portrait: string | null;
   /** the chosen race picture, shown when there's no portrait */
   standIn: string | null;
+  /** for the portrait menu: the race, the picked stand-in id and what shows without one */
+  race: string;
+  picture: string | null;
+  autoStandIn: string | null;
   subtitle: string;
   /** lowercase class id (e.g. "druid") for theming; null if the sheet can't be derived */
   classKey: string | null;
@@ -189,7 +195,7 @@ const LEVELS = Array.from({ length: 20 }, (_, i) => String(i + 1));
 
 /** Which of the race's two pictures stands in for a person without a portrait. */
 const FIGURE_FIELD: NoteFieldDef = { key: 'figure', label: 'Race picture', options: ['male', 'female'], editorOnly: true };
-/** An NPC's chosen stand-in from every race and creature picture, as `races/<race>-<figure>` or `creatures/<creature>-<role>`. */
+/** A person's chosen stand-in from every race and creature picture, as `races/<race>-<figure>` or `creatures/<creature>-<role>`. */
 const PICTURE_FIELD: NoteFieldDef = { key: 'picture', label: 'Picture', editorOnly: true };
 
 export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
@@ -208,6 +214,7 @@ export const NOTE_FIELDS: Record<NoteKind, readonly NoteFieldDef[]> = {
     { key: 'status', label: 'Status', options: ['active', 'absent', 'retired', 'dead'] },
     { key: 'bond', label: 'Relationship', suggest: RELATIONSHIPS },
     FIGURE_FIELD,
+    PICTURE_FIELD,
   ],
   quest: [
     { key: 'status', label: 'Status', options: ['active', 'on hold', 'completed', 'failed'] },

@@ -69,7 +69,7 @@ export const STAND_INS: readonly StandIn[] = [
   ),
 ];
 
-export const standIn = (id: string | undefined): StandIn | undefined => (id ? STAND_INS.find((s) => s.id === id) : undefined);
+export const findStandIn = (id: string | undefined): StandIn | undefined => (id ? STAND_INS.find((s) => s.id === id) : undefined);
 
 /** The pictures of the race or creature a free-text race names ("Goblin" -> the goblin roles, "Orc" -> both). */
 export const matchingStandIns = (race: string | undefined): StandIn[] => {

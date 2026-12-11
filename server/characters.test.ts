@@ -82,6 +82,27 @@ describe('characters', () => {
     expect((await call('POST', '/characters', { sheet: otherSheet(), extras: { portrait: 'javascript:alert(1)' } })).status).toBe(400);
   });
 
+  test('picture: a picked stand-in shows without a portrait, keeps other extras, and must be one of ours', async () => {
+    const { call } = setup();
+    const png = 'data:image/png;base64,iVBORw0KGgo=';
+    await call('PATCH', '/characters/1', { portrait: png });
+    // picking a stand-in in the menu removes the portrait in the same call
+    let r = await call('PATCH', '/characters/1', { portrait: null, picture: 'creatures/goblin-shaman' });
+    expect(r.status).toBe(200);
+    expect(r.body.extras.picture).toBe('creatures/goblin-shaman');
+    expect(r.body.extras).not.toHaveProperty('portrait');
+    expect(r.body.extras.bonusCantrips).toBe(1);
+    const hero = (await call('GET', '/characters')).body[0];
+    expect([hero.portrait, hero.standIn, hero.picture]).toEqual([null, '/creatures/goblin-shaman.webp', 'creatures/goblin-shaman']);
+    expect(typeof hero.race).toBe('string');
+    r = await call('PATCH', '/characters/1', { picture: null });
+    expect(r.body.extras).not.toHaveProperty('picture');
+    expect((await call('GET', '/characters')).body[0].picture).toBeNull();
+    for (const bad of ['creatures/owlbear-chief', '/races/elf-male.webp', '../x', 7]) {
+      expect((await call('PATCH', '/characters/1', { picture: bad })).status).toBe(400);
+    }
+  });
+
   test('campaign CRUD', async () => {
     const { call } = setup();
     expect((await call('POST', '/campaigns', { name: ' ' })).status).toBe(400);
