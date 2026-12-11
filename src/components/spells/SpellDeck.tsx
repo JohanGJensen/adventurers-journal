@@ -8,9 +8,7 @@ import type { CastOpts } from '../../lib/casting';
 import { SchoolIcon } from '../SchoolIcon';
 import { CastControls } from './CastControls';
 import { Parchment, WaxSeal } from '../kit';
-
-const ROMAN = ['✦', 'I', 'II', 'III', 'IV', 'V', 'VI', 'VII', 'VIII', 'IX'];
-const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th'];
+import { ORD, ROMAN } from '../../shared/spellLevels';
 const CAST_MS = 2900;
 
 /** The same scatter every render. */

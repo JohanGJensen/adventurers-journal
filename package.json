@@ -16,7 +16,8 @@
     "install:linux": "bun scripts/install-linux.ts",
     "install:mac": "bun scripts/install-mac.ts",
     "lore": "bun scripts/lore.ts",
-    "note": "bun scripts/note.ts"
+    "note": "bun scripts/note.ts",
+    "cards": "bun scripts/cards.ts"
   },
   "devDependencies": {
     "@types/bun": "^1.4.4",
