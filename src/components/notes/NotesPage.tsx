@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../../lib/client';
 import { pictureFrom } from '../../lib/portrait';
 import { usePortraitPicker } from '../PortraitCropper';
+import type { PortraitChoice } from '../PortraitMenu';
 import { linkTo, navigate } from '../../lib/router';
 import { toast } from '../../lib/toast';
 import { buildLinkIndex } from '../../shared/noteLinks';
@@ -249,7 +250,7 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
   const [imageBusy, setImageBusy] = useState(false);
   const picker = usePortraitPicker();
   /** Adds, replaces or (null) removes the open note's image. Saves straight away, after any pending edits (or `next`). */
-  const setImage = async (file: File | null, next?: Draft) => {
+  const setImage = async (file: File | null, next?: Draft, done?: (title: string) => string) => {
     if (next) {
       draftRef.current = next; // save() below reads it before the re-render
       setDraft(next);
@@ -274,7 +275,26 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
       if (r.error !== undefined) return toast(`Could not save the image: ${r.error}`, 'error');
       if (currentId.current === id) setCurrent(r.data);
       void refresh(); // the sidebar thumbnail
-      toast(image ? `Image added to “${r.data.title}”` : `Image removed from “${r.data.title}”`);
+      toast(done ? done(r.data.title) : image ? `Image added to “${r.data.title}”` : `Image removed from “${r.data.title}”`);
+    } finally {
+      setImageBusy(false);
+    }
+  };
+
+  /** A choice from a player's or NPC's portrait menu, in the reader or the editor. Saves straight away. */
+  const choosePortrait = async (c: PortraitChoice) => {
+    const said = (title: string) => `New portrait for “${title}”`;
+    if ('file' in c) return setImage(c.file, undefined, said);
+    const d = draftRef.current;
+    if (!d || (!current?.image && (d.fields.picture ?? '') === c.standIn)) return; // nothing changes
+    const next = { ...d, fields: { ...d.fields, picture: c.standIn } };
+    // A stand-in only shows without a picture of its own, so choosing one removes that (and saves the choice with it).
+    if (current?.image) return setImage(null, next, said);
+    draftRef.current = next; // save() reads it before the re-render
+    setDraft(next);
+    setImageBusy(true);
+    try {
+      if (await save()) toast(said(next.title.trim() || current?.title || ''));
     } finally {
       setImageBusy(false);
     }
@@ -414,7 +434,15 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
           ) : !current || !draft ? (
             <Loader label="Opening note" />
           ) : mode === 'read' ? (
-            <NoteView note={current} index={index} backlinks={backlinks} h={h} onTag={(t) => setTag(t)} onEdit={() => setMode('edit')} />
+            <NoteView
+              note={current}
+              index={index}
+              backlinks={backlinks}
+              h={h}
+              onTag={(t) => setTag(t)}
+              onEdit={() => setMode('edit')}
+              portrait={isPortraitKind(current.kind) ? { busy: imageBusy, onChoose: (c) => void choosePortrait(c) } : undefined}
+            />
           ) : (
             <NoteEditor
               noteId={current.id}
@@ -424,6 +452,7 @@ function NotesBody({ characterId, campaignId, campaignName, sharedWith, query }:
               image={current.image}
               imageBusy={imageBusy}
               onImage={(f, next) => void setImage(f, next)}
+              onPortrait={(c) => void choosePortrait(c)}
               onChange={setDraft}
               onSave={() => void save()}
               onDone={() => void done()}

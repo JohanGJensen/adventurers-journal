@@ -1,4 +1,4 @@
-import { CREATURES, creatureImage, creatureSlug, findStandIn, FIGURES, raceImage } from '../../lib/races';
+import { CREATURES, creatureImage, creatureSlug, findStandIn, FIGURES, raceImage, type StandIn } from '../../lib/races';
 import { NOTE_FIELDS, NOTE_KIND_LABELS, type Note, type NoteKind, type NoteRef } from '../../shared/types';
 
 /** The editable copy of a note. Aliases and tags are edited as comma-separated text. */
@@ -102,6 +102,36 @@ export const factLine = (r: Pick<NoteRef, 'kind' | 'fields'>, max = 3, keys?: re
     .slice(0, max)
     .map((f) => (f.key === 'number' ? `#${r.fields[f.key]}` : r.fields[f.key]))
     .join(' · ');
+
+/** What the portrait menu, and the buttons that open it, need to know about a player or NPC note. */
+export interface PortraitInfo {
+  /** the menu's heading: the title, or "This NPC" while it is blank */
+  title: string;
+  /** e.g. "NPC · Human ferrywoman" */
+  subtitle: string;
+  /** what Automatic shows: the race or creature picture */
+  auto: string | null;
+  /** the picture picked in the menu, if any */
+  picked: StandIn | undefined;
+  /** what the note shows now: its own image, else the picked or automatic picture */
+  face: string | null;
+  /** a line saying where the face comes from */
+  faceSource: string;
+}
+
+export const portraitInfo = (n: { id: number; kind: NoteKind; title: string; fields: Record<string, string> }, image: string | null | undefined): PortraitInfo => {
+  const auto = fallbackImage({ id: n.id, kind: n.kind, fields: { ...n.fields, picture: '' } });
+  const picked = findStandIn(n.fields.picture);
+  const role = n.kind === 'npc' ? n.fields.role : n.fields.class;
+  return {
+    title: n.title.trim() || `This ${kindName(n.kind, true)}`,
+    subtitle: [kindName(n.kind), [n.fields.race, role].filter(Boolean).join(' ')].filter(Boolean).join(' · '),
+    auto,
+    picked,
+    face: image ?? picked?.src ?? auto,
+    faceSource: image ? 'Your picture' : picked ? picked.label : auto ? 'Automatic, from the race' : 'A journal picture or your own',
+  };
+};
 
 export const storage = {
   get<T>(key: string, fallback: T): T {
