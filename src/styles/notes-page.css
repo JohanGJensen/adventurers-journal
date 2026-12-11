@@ -82,16 +82,51 @@ button.linkish.more { color: var(--muted); font-size: .9rem; }
 .note-figure-pick button.sel img { border-color: transparent; box-shadow: 0 0 0 2px var(--accent); }
 .note-figure-pick button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-.dialog.picture-picker { width: min(640px, calc(100vw - 32px)); max-height: calc(100vh - 48px); grid-template-rows: auto auto minmax(0, 1fr) auto; justify-items: stretch; }
-.picture-picker-body { overflow-y: auto; display: grid; gap: 14px; padding: 2px 4px 4px 2px; }
-.picture-picker-body h3 { margin: 0 0 6px; font-size: .8rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.picture-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(88px, 1fr)); gap: 6px; }
-.picture-choice { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 6px 4px 4px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: .75rem; line-height: 1.2; text-align: center; cursor: pointer; }
-.picture-choice img, .picture-none { display: block; width: 64px; height: 64px; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--gilt); }
-.picture-none { background: var(--sunk); }
-.picture-choice:hover { border-color: var(--line); color: var(--ink); }
-.picture-choice.sel { color: var(--accent); background: var(--accent-soft); }
-.picture-choice.sel img, .picture-choice.sel .picture-none { box-shadow: 0 0 0 3px var(--accent); }
-.picture-choice:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-@media (max-width: 420px) { .dialog.tome.picture-picker { padding: 24px 16px 16px; } }
+/* The NPC portrait menu: the choice large on the left, the pictures to choose from on the right. */
+.dialog.portrait-menu {
+  width: min(960px, calc(100vw - 32px)); height: min(640px, calc(100vh - 48px)); padding: 0; gap: 0;
+  display: flex; align-items: stretch; overflow: hidden; box-shadow: var(--shadow-up);
+}
+.portrait-menu-side {
+  width: 260px; flex-shrink: 0; box-sizing: border-box; padding: 28px 24px 24px; background: var(--sunk); border-right: 1px solid var(--line-soft);
+  display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+}
+.portrait-menu-for { margin: 0; font: 600 .72rem Cinzel, Georgia, serif; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.portrait-menu-side h2 { margin: 0; font-size: 1.3rem; letter-spacing: .02em; color: var(--ink); overflow-wrap: anywhere; }
+.portrait-menu-side > .muted { margin: 0; font-size: .92rem; }
+.portrait-menu-preview { width: 168px; height: 168px; margin: 14px 0 6px; flex-shrink: 0; border-radius: 50%; overflow: hidden; background: var(--bg-2); border: 3px solid var(--card); box-shadow: 0 0 0 2px var(--gilt), 0 6px 16px rgb(0 0 0 / 25%); }
+.portrait-menu-preview img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.portrait-menu-caption { display: grid; gap: 2px; overflow-wrap: anywhere; }
+.portrait-menu-caption .muted { font-size: .88rem; }
+.portrait-menu-actions { margin-top: auto; align-self: stretch; display: grid; gap: 8px; }
+.portrait-menu-actions .btn { min-height: 44px; justify-content: center; }
+.portrait-menu-main { flex: 1 1 auto; min-width: 0; box-sizing: border-box; padding: 28px 28px 20px; display: flex; flex-direction: column; gap: 14px; }
+.portrait-menu-main header { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.portrait-menu-main header h2 { margin: 0; font-size: 1.4rem; color: var(--accent); }
+.portrait-menu-main header .muted { margin: 2px 0 0; }
+.portrait-menu-filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.portrait-menu-filters button { min-height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: none; color: var(--accent); font: 600 .8rem Cinzel, Georgia, serif; letter-spacing: .04em; }
+.portrait-menu-filters button.on { background: var(--accent); border-color: var(--accent); color: var(--card); }
+.portrait-menu-filters button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.portrait-grid { flex: 1 1 auto; min-height: 0; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 6px; align-content: start; padding: 4px 4px 4px 2px; }
+.portrait-tile { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; padding: 8px 4px 6px; border: 1px solid transparent; border-radius: 12px; background: none; color: var(--muted); font: inherit; font-size: .78rem; line-height: 1.2; text-align: center; cursor: pointer; }
+.portrait-tile:hover { border-color: var(--line); color: var(--ink); }
+.portrait-tile.sel { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.portrait-tile:focus-visible, .portrait-upload:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+.portrait-tile > img, .portrait-tile-none, .portrait-upload-ring { display: block; width: 72px; height: 72px; box-sizing: border-box; border-radius: 50%; object-fit: cover; border: 2px solid var(--card); box-shadow: 0 0 0 1px var(--gilt); }
+.portrait-tile-none { background: var(--sunk); }
+.portrait-tile.sel > img, .portrait-tile.sel .portrait-tile-none, .portrait-upload.sel .portrait-upload-ring { box-shadow: 0 0 0 3px var(--accent); }
+.portrait-upload { color: var(--accent); }
+.portrait-upload-ring { display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px dashed var(--gilt); background: var(--sunk); box-shadow: none; }
+.portrait-upload-ring img { width: 100%; height: 100%; object-fit: cover; }
+.portrait-menu-hint { margin: 0; font-size: .85rem; }
+@media (max-width: 720px) {
+  .dialog.portrait-menu { flex-direction: column; height: calc(100vh - 32px); }
+  .portrait-menu-side { width: auto; display: grid; grid-template-columns: 72px 1fr; grid-template-areas: "pic for" "pic name" "pic sub" "act act"; column-gap: 14px; row-gap: 2px; text-align: left; justify-items: start; padding: 16px; border-right: 0; border-bottom: 1px solid var(--line-soft); }
+  .portrait-menu-preview { grid-area: pic; width: 72px; height: 72px; margin: 0; align-self: center; }
+  .portrait-menu-for { grid-area: for; } .portrait-menu-side h2 { grid-area: name; font-size: 1.05rem; } .portrait-menu-side > .muted { grid-area: sub; }
+  .portrait-menu-caption { display: none; }
+  .portrait-menu-actions { grid-area: act; grid-template-columns: 1fr 1fr; margin-top: 10px; }
+  .portrait-menu-main { padding: 16px; }
+}
 .note-image-edit label.btn.busy { opacity: .6; cursor: progress; }

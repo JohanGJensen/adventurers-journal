@@ -1,21 +1,42 @@
-// Picks the picture an NPC without a portrait of its own stands in with: any race's (the ones characters get)
-// or any creature's, with the ones matching its race first.
-import { useEffect, useRef } from 'react';
+// The portrait menu for an NPC: the chosen picture large on the left, and on the right every race picture (the
+// ones characters get) and creature picture, a tile for a picture from the computer, and Automatic. Nothing
+// changes until "Use portrait".
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { matchingStandIns, STAND_INS, type StandIn } from '../../lib/races';
+import { matchingStandIns, STAND_INS, standIn, type StandIn } from '../../lib/races';
+
+/** What "Use portrait" hands back: a file to frame and save, or a stand-in id ('' = automatic). */
+export type PortraitChoice = { file: File } | { standIn: string };
 
 interface Props {
+  title: string;
+  /** a line under the title, e.g. "NPC · Human ferrywoman" */
+  subtitle: string;
   race: string | undefined;
-  /** the stored choice ('' for automatic) */
+  /** the note's own picture, if it has one */
+  image: string | null | undefined;
+  /** the stored stand-in choice ('' for automatic) */
   picked: string;
-  /** what automatic shows now, for its tile */
+  /** what automatic shows now */
   automatic: string | null;
-  onPick: (id: string) => void;
+  onUse: (c: PortraitChoice) => void;
   onClose: () => void;
 }
 
-export function PicturePicker({ race, picked, automatic, onPick, onClose }: Props) {
+type Filter = 'all' | 'match' | 'race' | 'creature';
+/** The selected tile: the note's own picture, a new file, or a stand-in id ('' = automatic). */
+type Sel = { own: true } | { file: true } | { id: string };
+
+const OWN = 'own';
+const FILE = 'file';
+const keyOf = (s: Sel) => ('own' in s ? OWN : 'file' in s ? FILE : `id:${s.id}`);
+
+export function PicturePicker({ title, subtitle, race, image, picked, automatic, onUse, onClose }: Props) {
   const dialog = useRef<HTMLDivElement>(null);
+  const [sel, setSel] = useState<Sel>(image ? { own: true } : { id: standIn(picked) ? picked : '' });
+  const [file, setFile] = useState<{ file: File; url: string } | null>(null);
+  const matches = useMemo(() => matchingStandIns(race), [race]);
+  const [filter, setFilter] = useState<Filter>('all');
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -30,51 +51,117 @@ export function PicturePicker({ race, picked, automatic, onPick, onClose }: Prop
 
   // Start on the chosen tile, so the keyboard and the eye land on it.
   useEffect(() => {
-    dialog.current?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus();
+    dialog.current?.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   }, []);
 
-  const matches = matchingStandIns(race);
-  const groups: [string, readonly StandIn[]][] = [
-    ...(matches.length ? [[`Matches “${race!.trim()}”`, matches] as [string, StandIn[]]] : []),
-    ['Races', STAND_INS.filter((s) => s.group === 'race')],
-    ['Creatures', STAND_INS.filter((s) => s.group === 'creature')],
-  ];
+  useEffect(() => () => {
+    if (file) URL.revokeObjectURL(file.url);
+  }, [file]);
 
-  const tile = (key: string, id: string, src: string | null, label: string) => (
-    <button
-      key={key}
-      type="button"
-      role="radio"
-      aria-checked={picked === id}
-      className={`picture-choice ${picked === id ? 'sel' : ''}`}
-      onClick={() => onPick(id)}
-    >
-      {src ? <img src={src} alt="" loading="lazy" /> : <span className="picture-none" aria-hidden />}
-      <span>{label}</span>
-    </button>
-  );
+  const byGroup = (g: StandIn['group']) => STAND_INS.filter((s) => s.group === g);
+  const filters: [Filter, string, number][] = [
+    ['all', 'All', STAND_INS.length],
+    ...(matches.length ? [['match', race!.trim(), matches.length] as [Filter, string, number]] : []),
+    ['race', 'Races', byGroup('race').length],
+    ['creature', 'Creatures', byGroup('creature').length],
+  ];
+  // "All" puts the pictures matching the race first.
+  const shown =
+    filter === 'all' ? [...matches, ...STAND_INS.filter((s) => !matches.includes(s))]
+    : filter === 'match' ? matches
+    : byGroup(filter);
+
+  const preview =
+    'own' in sel ? { src: image ?? null, label: title, source: 'Your picture' }
+    : 'file' in sel ? { src: file?.url ?? null, label: file?.file.name ?? '', source: 'From your computer' }
+    : sel.id ? { src: standIn(sel.id)!.src, label: standIn(sel.id)!.label, source: standIn(sel.id)!.group === 'race' ? 'Race picture' : 'Creature picture' }
+    : { src: automatic, label: 'Automatic', source: 'Follows the race' };
+
+  const use = () => {
+    if ('own' in sel) return onClose(); // unchanged
+    if ('file' in sel) return file ? onUse({ file: file.file }) : onClose();
+    onUse({ standIn: sel.id });
+  };
+
+  const selKey = keyOf(sel);
+  const tile = (key: string, s: Sel, src: string | null, label: string) => {
+    const on = selKey === keyOf(s);
+    return (
+      <button key={key} type="button" role="radio" aria-checked={on} className={`portrait-tile ${on ? 'sel' : ''}`} onClick={() => setSel(s)}>
+        {src ? <img src={src} alt="" loading="lazy" /> : <span className="portrait-tile-none" aria-hidden />}
+        <span>{label}</span>
+      </button>
+    );
+  };
 
   return createPortal(
     <>
       <div className="scrim" onClick={onClose} />
-      <div ref={dialog} className="dialog tome picture-picker" role="dialog" aria-label="Choose a picture">
-        <h2>Choose a picture</h2>
-        <p className="muted">Shown until you add a portrait of your own.</p>
-        <div className="picture-picker-body">
-          <div className="picture-grid" role="radiogroup" aria-label="Automatic">
-            {tile('auto', '', automatic, 'Automatic')}
+      <div ref={dialog} className="dialog portrait-menu" role="dialog" aria-labelledby="portrait-menu-title">
+        <aside className="portrait-menu-side">
+          <p className="portrait-menu-for">Portrait for</p>
+          <h2>{title}</h2>
+          {subtitle && <p className="muted">{subtitle}</p>}
+          <div className="portrait-menu-preview">{preview.src && <img src={preview.src} alt={preview.label} />}</div>
+          <div className="portrait-menu-caption">
+            <strong>{preview.label}</strong>
+            <span className="muted">{preview.source}</span>
           </div>
-          {groups.map(([name, xs]) => (
-            <section key={name}>
-              <h3>{name}</h3>
-              <div className="picture-grid" role="radiogroup" aria-label={name}>
-                {xs.map((s) => tile(`${name}-${s.id}`, s.id, s.src, s.label))}
-              </div>
-            </section>
-          ))}
-        </div>
-        <div className="row-form">
-          <button type="button" className="btn ghost" onClick={onClose}>Close</button>
+          <div className="portrait-menu-actions">
+            <button type="button" className="btn" onClick={use} disabled={'file' in sel && !file}>Use portrait</button>
+            <button type="button" className="btn ghost" onClick={onClose}>Cancel</button>
+          </div>
+        </aside>
+
+        <div className="portrait-menu-main">
+          <header>
+            <div>
+              <h2 id="portrait-menu-title">Choose a portrait</h2>
+              <p className="muted">Pick one of the journal’s pictures, or use your own.</p>
+            </div>
+            <button type="button" className="icon-btn" aria-label="Close" onClick={onClose}>
+              <svg width="16" height="16" viewBox="0 0 18 18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden>
+                <path d="M3 3l12 12M15 3L3 15" />
+              </svg>
+            </button>
+          </header>
+
+          <div className="portrait-menu-filters" role="radiogroup" aria-label="Show">
+            {filters.map(([k, label, n]) => (
+              <button key={k} type="button" role="radio" aria-checked={filter === k} className={filter === k ? 'on' : ''} onClick={() => setFilter(k)}>
+                {label} · {n}
+              </button>
+            ))}
+          </div>
+
+          <div className="portrait-grid" role="radiogroup" aria-label="Portraits">
+            <label className={`portrait-tile portrait-upload ${selKey === FILE || selKey === OWN ? 'sel' : ''}`}>
+              <span className="portrait-upload-ring">
+                {file ? <img src={file.url} alt="" /> : image ? <img src={image} alt="" /> : (
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                    <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
+                  </svg>
+                )}
+              </span>
+              <span>{file || image ? 'Your picture' : 'From your computer…'}</span>
+              <input
+                type="file"
+                accept="image/*"
+                className="visually-hidden"
+                aria-label="Choose a picture from your computer"
+                onChange={(e) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = '';
+                  if (!f) return;
+                  setFile({ file: f, url: URL.createObjectURL(f) });
+                  setSel({ file: true });
+                }}
+              />
+            </label>
+            {tile('auto', { id: '' }, automatic, 'Automatic')}
+            {shown.map((s) => tile(s.id, { id: s.id }, s.src, s.label))}
+          </div>
+          <p className="muted portrait-menu-hint">A picture of your own is framed in the round crop next.</p>
         </div>
       </div>
     </>,

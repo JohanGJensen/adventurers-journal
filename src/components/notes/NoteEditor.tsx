@@ -3,7 +3,7 @@ import { FIGURES, raceImage, raceSlug } from '../../lib/races';
 import { normName } from '../../shared/noteLinks';
 import { NOTE_FIELDS, NOTE_KINDS, type NoteKind, type NoteRef } from '../../shared/types';
 import { fallbackImage, isPortraitKind, kindName, type Draft } from './common';
-import { PicturePicker } from './PicturePicker';
+import { PicturePicker, type PortraitChoice } from './PicturePicker';
 
 interface Props {
   noteId: number;
@@ -13,7 +13,8 @@ interface Props {
   /** The saved image (undefined while unknown); changing it saves at once, outside the draft. */
   image: string | null | undefined;
   imageBusy: boolean;
-  onImage: (file: File | null) => void;
+  /** A new image (framed first), or null to remove it; `next` is the draft to save with it. */
+  onImage: (file: File | null, next?: Draft) => void;
   onChange: (d: Draft) => void;
   onSave: () => void;
   onDone: () => void;
@@ -73,17 +74,26 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
     });
   };
 
-  // Without a portrait of its own, an NPC stands in with any race or creature picture (the picker), and a player
-  // with one of its race's two (side by side), once it has a race we have pictures of.
-  const npcPick = !image && draft.kind === 'npc';
+  // An NPC's portrait menu offers its own picture, any race or creature picture, or Automatic. Without a portrait
+  // of its own, a player stands in with one of its race's two pictures (side by side), once it has a race we know.
+  const npcPick = draft.kind === 'npc';
   const figurePick = !image && draft.kind === 'player' && !!raceSlug(draft.fields.race);
   const shownFigure = FIGURES.find((f) => f === draft.fields.figure) ?? FIGURES[noteId % FIGURES.length];
-  const standIn = npcPick ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
+  const standIn = npcPick && !image ? fallbackImage({ id: noteId, kind: draft.kind, fields: draft.fields }) : null;
   const fields = NOTE_FIELDS[draft.kind].filter((f) => f.key !== 'figure' && f.key !== 'picture');
   const closePicker = () => {
     setChoosing(false);
     chooseButton.current?.focus(); // back inside the form, so leaving it saves the choice like any field
   };
+  const usePortrait = (c: PortraitChoice) => {
+    closePicker();
+    if ('file' in c) return onImage(c.file);
+    const next = { ...draft, fields: { ...draft.fields, picture: c.standIn } };
+    // A stand-in only shows without a picture of its own, so choosing one removes that (and saves the choice with it).
+    if (image) onImage(null, next);
+    else onChange(next);
+  };
+  const subtitle = [kindName(draft.kind), [draft.fields.race, draft.fields.role].filter(Boolean).join(' ')].filter(Boolean).join(' · ');
 
   return (
     <form
@@ -108,17 +118,18 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       </div>
       <input className="note-title" aria-label="Title" value={draft.title} onChange={(e) => set('title', e.target.value)} />
       <div className="note-image-edit">
-        {image && <img src={image} alt="" className={isPortraitKind(draft.kind) ? 'is-portrait' : 'is-picture'} />}
+        {image && !npcPick && <img src={image} alt="" className={isPortraitKind(draft.kind) ? 'is-portrait' : 'is-picture'} />}
         {npcPick && (
           <button
             ref={chooseButton}
             type="button"
             className="note-picture-choose"
-            title="Choose the picture shown until you add a portrait"
+            disabled={imageBusy}
+            title="Choose a portrait: one of the journal's pictures, or your own"
             onClick={() => setChoosing(true)}
           >
-            {standIn && <img src={standIn} alt="" className="is-portrait" />}
-            <span className="btn ghost small">Choose picture</span>
+            {(image ?? standIn) && <img src={(image ?? standIn)!} alt="" className="is-portrait" />}
+            <span className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>{imageBusy ? 'Saving…' : 'Change portrait'}</span>
           </button>
         )}
         {figurePick && (
@@ -138,7 +149,7 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
             ))}
           </div>
         )}
-        <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
+        {!npcPick && <label className={`btn ghost small ${imageBusy ? 'busy' : ''}`}>
           {imageBusy ? 'Saving…' : image ? 'Change image' : isPortraitKind(draft.kind) ? 'Add portrait' : 'Add image'}
           <input
             type="file"
@@ -151,7 +162,7 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
               if (f) onImage(f);
             }}
           />
-        </label>
+        </label>}
         {image && !imageBusy && (
           <button type="button" className="btn ghost small danger-text" onClick={() => onImage(null)}>
             Remove image
@@ -160,13 +171,13 @@ export function NoteEditor({ noteId, draft, refs, savedState, image, imageBusy, 
       </div>
       {choosing && (
         <PicturePicker
+          title={draft.title.trim() || 'This NPC'}
+          subtitle={subtitle}
           race={draft.fields.race}
+          image={image}
           picked={draft.fields.picture ?? ''}
           automatic={fallbackImage({ id: noteId, kind: draft.kind, fields: { ...draft.fields, picture: '' } })}
-          onPick={(id) => {
-            setField('picture', id);
-            closePicker();
-          }}
+          onUse={usePortrait}
           onClose={closePicker}
         />
       )}
